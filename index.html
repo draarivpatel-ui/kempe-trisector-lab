@@ -305,8 +305,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; co
       </section>
 
       <section class="card pad" aria-labelledby="tierTitle">
-        <h2 id="tierTitle">Printable z-tier order</h2>
-        <p class="note">Every rigid link receives its own horizontal plane. Adjacent planes are separated by a 0.40 mm nominal air gap; pin bores carry 0.32 mm radial clearance.</p>
+        <h2 id="tierTitle">Printable tier stack</h2>
+        <p class="note">Each joint is a lower link carrying an integral standoff hub, the upper link resting on that hub, and a flush snap pin inserted from above and recessed at both ends. Tiers are 3.0 mm plates separated by a 0.6 mm air gap set by the hubs, so no loose shims are needed and no pin hardware ever leaves the two elements it joins. The AH input ray sits lowest, on tier 0, where it reads the scale only 1 mm above the plate; DB shares that tier because the two never come within 19 mm of each other. Running bores carry 0.32 mm radial clearance.</p>
         <div class="tier-list" id="tierList"></div>
       </section>
     </aside>
@@ -328,7 +328,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; co
         <li><strong>Angle arithmetic.</strong> Write the four ray directions as α₀ = 0 for AB, α₁ for AC, α₂ for AF, and α₃ for AH. Similarity gives α₁ − α₀ = α₂ − α₁ and α₂ − α₁ = α₃ − α₂. Hence all three gaps equal φ and α₃ = 3φ.</li>
         <li><strong>Trisection.</strong> The input angle is θ = ∠HAB = α₃ − α₀ = 3φ. Therefore φ = θ/3 and the three adjacent angles ∠BAC, ∠CAF, and ∠FAH are exactly θ/3 in the ideal rigid model.</li>
       </ol>
-      <p>The live residual above is numerical roundoff only. The Python audit independently closes the same circle intersections at 1,201 poses across the full 15°–135° sweep and requires the largest angular residual to be below 10⁻¹² degree.</p>
+      <p>The live residual above is numerical roundoff only. The Python audit independently closes the same circle intersections at 1,201 poses across the full 15°–135° sweep and requires the largest angular residual to be below 10⁻¹² degree. The same sweep tests every link, standoff hub, snap pin and base feature against every solid it is not joined to, in Z and in plan, and fails the build on any pair closer than 0.30 mm.</p>
     </article>
 
     <article class="card pad proof" aria-labelledby="historyTitle">
@@ -339,9 +339,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; co
       <div class="audit-grid" aria-label="CAD verification summary">
         <div class="audit-line"><span>STL triangle topology</span><strong>closed oriented manifolds</strong></div>
         <div class="audit-line"><span>print-bed envelope</span><strong>≤ 180 × 180 mm</strong></div>
-        <div class="audit-line"><span>vertical tier gap</span><strong>0.40 mm</strong></div>
+        <div class="audit-line"><span>vertical tier gap</span><strong>0.6 mm</strong></div>
         <div class="audit-line"><span>pin radial clearance</span><strong>0.32 mm</strong></div>
-        <div class="audit-line"><span>collision audit</span><strong>0 violations / 25,221 pair-samples</strong></div>
+        <div class="audit-line"><span>minimum wall</span><strong>1.6 mm</strong></div>
+        <div class="audit-line"><span>hardware collision audit</span><strong>0 violations / 1,610,541 pair checks</strong></div>
+        <div class="audit-line"><span>audit covers</span><strong>links, standoff hubs, pins, base</strong></div>
       </div>
     </article>
   </section>
@@ -364,25 +366,48 @@ var L3 = RATIO_R * RATIO_R * RATIO_R * UNIT;
 var POINTER_LENGTH = 64;
 var SWEEP_MIN = 15;
 var SWEEP_MAX = 135;
+// Tier stack (millimetres): base 0..4, then 3.0 mm plates separated by
+// 0.6 mm air gaps.  Only DB shares a tier (with AH, which it never
+// approaches closer than 19 mm).
 var TIER_ORDER = {
-  outer_short_db: 0,
-  outer_long_cd: 1,
-  outer_short_ac_ray: 2,
-  middle_short_af_ray: 3,
-  middle_long_fe: 4,
-  inner_short_ah_ray: 5,
-  inner_long_hg: 6
+  ah_ray: 0,
+  db: 0,
+  hg: 1,
+  fe: 2,
+  af_ray: 3,
+  cd: 4,
+  ac_ray: 5
 };
-var TIER_COLORS = ['#ef4444', '#f97316', '#facc15', '#4ade80', '#22d3ee', '#60a5fa', '#a78bfa'];
+var TIER_Z = [
+  [5.0, 8.0],
+  [8.6, 11.6],
+  [12.2, 15.2],
+  [15.8, 18.8],
+  [19.4, 22.4],
+  [23.0, 26.0]
+];
+var TIER_COLORS = ['#f87171', '#f87171', '#fb923c', '#facc15', '#4ade80', '#22d3ee', '#a78bfa'];
 var LINK_LABELS = {
-  outer_short_db: 'DB outer short',
-  outer_long_cd: 'CD outer long',
-  outer_short_ac_ray: 'AC ray (tier 2)',
-  middle_short_af_ray: 'AF ray (tier 3)',
-  middle_long_fe: 'FE middle long',
-  inner_short_ah_ray: 'AH input ray',
-  inner_long_hg: 'HG inner long'
+  ah_ray: 'AH input ray',
+  db: 'DB outer short',
+  hg: 'HG inner long',
+  fe: 'FE middle long',
+  af_ray: 'AF middle ray',
+  cd: 'CD outer long',
+  ac_ray: 'AC outer ray'
 };
+// Standoff hubs: the lower link of each joint carries a hub whose height is
+// the distance up to the upper link's underside; the base carries collars,
+// two guide ribs and the AF standoff pier.
+var HUBS = [
+  { link: 'ah_ray', joint: 'H', height: 0.6 },
+  { link: 'hg', joint: 'G', height: 0.6 },
+  { link: 'fe', joint: 'F', height: 0.6 },
+  { link: 'fe', joint: 'E', height: 4.2 },
+  { link: 'af_ray', joint: 'A', height: 4.2 },
+  { link: 'cd', joint: 'C', height: 0.6 },
+  { link: 'db', joint: 'D', height: 11.4 }
+];
 
 var canvas = document.getElementById('mechanismCanvas');
 var ctx = canvas.getContext('2d');
@@ -498,18 +523,31 @@ function solvePose(thetaDeg) {
 }
 
 function mechanismSegments(pose) {
+  // Bars are drawn at the 10.4 mm boss diameter; each ray is drawn as its
+  // active bar plus a thin pointer that reaches past the 62 mm tick band.
+  var bar = 10.4;
+  var pointer = 3.0;
   return {
-    outer_short_db: { start: pose.D, end: pose.B, color: TIER_COLORS[TIER_ORDER.outer_short_db], width: 12 },
-    outer_long_cd: { start: pose.C, end: pose.D, color: TIER_COLORS[TIER_ORDER.outer_long_cd], width: 12 },
-    outer_short_ac_ray: { start: pose.A, end: ray(pose.A, pose.angleC, POINTER_LENGTH), color: TIER_COLORS[TIER_ORDER.outer_short_ac_ray], width: 11 },
-    middle_short_af_ray: { start: pose.A, end: ray(pose.A, pose.angleF, POINTER_LENGTH), color: TIER_COLORS[TIER_ORDER.middle_short_af_ray], width: 10 },
-    middle_long_fe: { start: pose.F, end: pose.E, color: TIER_COLORS[TIER_ORDER.middle_long_fe], width: 12 },
-    inner_short_ah_ray: { start: pose.A, end: ray(pose.A, pose.angleH, POINTER_LENGTH), color: TIER_COLORS[TIER_ORDER.inner_short_ah_ray], width: 9 },
-    inner_long_hg: { start: pose.H, end: pose.G, color: TIER_COLORS[TIER_ORDER.inner_long_hg], width: 12 }
+    ah_ray: [
+      { start: pose.A, end: pose.H, color: TIER_COLORS[0], width: bar },
+      { start: pose.H, end: ray(pose.A, pose.angleH, POINTER_LENGTH), color: TIER_COLORS[0], width: pointer, pointer: true }
+    ],
+    db: [{ start: pose.D, end: pose.B, color: TIER_COLORS[0], width: bar }],
+    hg: [{ start: pose.H, end: pose.G, color: TIER_COLORS[1], width: bar }],
+    fe: [{ start: pose.F, end: pose.E, color: TIER_COLORS[2], width: bar }],
+    af_ray: [
+      { start: pose.A, end: pose.F, color: TIER_COLORS[3], width: bar },
+      { start: pose.F, end: ray(pose.A, pose.angleF, POINTER_LENGTH), color: TIER_COLORS[3], width: pointer, pointer: true }
+    ],
+    cd: [{ start: pose.C, end: pose.D, color: TIER_COLORS[4], width: bar }],
+    ac_ray: [
+      { start: pose.A, end: pose.C, color: TIER_COLORS[5], width: bar },
+      { start: pose.C, end: ray(pose.A, pose.angleC, POINTER_LENGTH), color: TIER_COLORS[5], width: pointer, pointer: true }
+    ]
   };
 }
 
-var WORLD = { minX: -60, maxX: 119, minY: -64, maxY: 80 };
+var WORLD = { minX: -62, maxX: 128, minY: -66, maxY: 82 };
 function makeTransform(width, height) {
   var pad = Math.min(width, height) * 0.035;
   var scale = Math.min((width - 2 * pad) / (WORLD.maxX - WORLD.minX), (height - 2 * pad) / (WORLD.maxY - WORLD.minY));
@@ -576,10 +614,10 @@ function textScreen(text, x, y, size, color, align) {
 }
 
 function drawPlate(transform) {
-  var x = transform.x(-58);
-  var y = transform.y(78);
-  var w = 175 * transform.scale;
-  var h = 140 * transform.scale;
+  var x = transform.x(-52);
+  var y = transform.y(74);
+  var w = 170 * transform.scale;
+  var h = 130 * transform.scale;
   var r = 8 * transform.scale;
   ctx.save();
   ctx.fillStyle = '#101c2c';
@@ -592,6 +630,39 @@ function drawPlate(transform) {
     ctx.rect(x, y, w, h);
   }
   ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGuideFeatures(transform) {
+  // Base collars at A and B, the AH guide arc and the DB guide rib that
+  // follows D's path offset 4.4 mm toward B.
+  var A = [0, 0];
+  var B = [L3, 0];
+  ctx.save();
+  ctx.strokeStyle = 'rgba(134,239,172,.55)';
+  ctx.lineWidth = Math.max(1, 0.5 * transform.scale);
+  ctx.beginPath();
+  ctx.arc(transform.x(A[0]), transform.y(A[1]), 5.2 * transform.scale, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(transform.x(B[0]), transform.y(B[1]), 5.2 * transform.scale, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(transform.x(A[0]), transform.y(A[1]), 13.4 * transform.scale, -140 * Math.PI / 180, -10 * Math.PI / 180, false);
+  ctx.stroke();
+  ctx.beginPath();
+  for (var i = 0; i <= 60; i += 1) {
+    var t = 15 + 120 * i / 60;
+    var P = solvePose(t);
+    var dx = B[0] - P.D[0];
+    var dy = B[1] - P.D[1];
+    var len = Math.hypot(dx, dy);
+    var px = P.D[0] + 4.4 * dx / len;
+    var py = P.D[1] + 4.4 * dy / len;
+    if (i === 0) ctx.moveTo(transform.x(px), transform.y(py));
+    else ctx.lineTo(transform.x(px), transform.y(py));
+  }
   ctx.stroke();
   ctx.restore();
 }
@@ -673,6 +744,7 @@ function drawMechanism(pose) {
   ctx.fillRect(0, 0, width, height);
 
   drawPlate(transform);
+  drawGuideFeatures(transform);
   drawScale(transform);
 
   if (showConstruction.checked) {
@@ -690,18 +762,28 @@ function drawMechanism(pose) {
   var segments = mechanismSegments(pose);
   var names = Object.keys(TIER_ORDER).sort(function (a, b) { return TIER_ORDER[a] - TIER_ORDER[b]; });
   names.forEach(function (name) {
-    var seg = segments[name];
-    var widthWorldUnits = showTiers.checked ? seg.width : 8;
-    var color = showTiers.checked ? seg.color : '#dbe7f4';
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,.45)';
-    ctx.shadowBlur = 5;
-    ctx.shadowOffsetY = 2;
-    lineWorld(transform, seg.start, seg.end, color, Math.max(4, widthWorldUnits * transform.scale));
-    ctx.restore();
-    // A darker centerline keeps the kinematic axis visible inside each thick bar.
-    lineWorld(transform, seg.start, seg.end, 'rgba(7,16,29,.52)', Math.max(1, 0.32 * transform.scale));
+    segments[name].forEach(function (seg) {
+      var widthWorldUnits = showTiers.checked ? seg.width : (seg.pointer ? 3 : 8);
+      var color = showTiers.checked ? seg.color : '#dbe7f4';
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.45)';
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 2;
+      lineWorld(transform, seg.start, seg.end, color, Math.max(2, widthWorldUnits * transform.scale));
+      ctx.restore();
+      if (!seg.pointer) {
+        // A darker centerline keeps the kinematic axis visible inside each thick bar.
+        lineWorld(transform, seg.start, seg.end, 'rgba(7,16,29,.52)', Math.max(1, 0.32 * transform.scale));
+      }
+    });
   });
+  if (showTiers.checked) {
+    HUBS.forEach(function (hub) {
+      var at = pose[hub.joint];
+      var radius = Math.max(2, (hub.height > 1 ? 4.6 : 4.6) * transform.scale);
+      circleScreen(transform.x(at[0]), transform.y(at[1]), radius, 'rgba(7,16,29,.55)', 'rgba(238,246,255,.75)', Math.max(1, 0.25 * transform.scale));
+    });
+  }
 
   if (showArcs.checked) {
     drawAngleArc(transform, 0, pose.angleC, 25, '#facc15', 'φ');
@@ -711,12 +793,12 @@ function drawMechanism(pose) {
 
   drawJoint(transform, pose.A, 'A', '#f8fafc');
   drawJoint(transform, pose.B, 'B', '#f8fafc');
-  drawJoint(transform, pose.C, 'C', TIER_COLORS[2]);
-  drawJoint(transform, pose.D, 'D', TIER_COLORS[1]);
+  drawJoint(transform, pose.C, 'C', TIER_COLORS[5]);
+  drawJoint(transform, pose.D, 'D', TIER_COLORS[4]);
   drawJoint(transform, pose.E, 'E', TIER_COLORS[4]);
   drawJoint(transform, pose.F, 'F', TIER_COLORS[3]);
-  drawJoint(transform, pose.G, 'G', TIER_COLORS[6]);
-  drawJoint(transform, pose.H, 'H', TIER_COLORS[5]);
+  drawJoint(transform, pose.G, 'G', TIER_COLORS[2]);
+  drawJoint(transform, pose.H, 'H', TIER_COLORS[1]);
 
   var tip = ray(pose.A, pose.angleH, POINTER_LENGTH);
   textScreen('input ray AH: θ', transform.x(tip[0]), transform.y(tip[1]) - 12, Math.max(10, 1.9 * transform.scale), '#bfdbfe');
@@ -771,12 +853,18 @@ function demoFrame(now) {
   var theta = SWEEP_MIN + (SWEEP_MAX - SWEEP_MIN) * phase;
   setTheta(theta, true);
   demoProgress.style.width = (progress * 100).toFixed(2) + '%';
-  demoStatus.innerHTML = '<strong>Running.</strong> ' + (progress * 100).toFixed(1) + '% complete · θ = ' + theta.toFixed(2) + '° · all three gaps remain θ/3.';
+  var pose = currentPose;
+  demoStatus.innerHTML = '<strong>Running.</strong> ' + (progress * 100).toFixed(1) + '% complete · θ = ' + theta.toFixed(2) + '° · measured gaps ' +
+    pose.gap1.toFixed(6) + '° / ' + pose.gap2.toFixed(6) + '° / ' + pose.gap3.toFixed(6) + '° · θ/3 = ' + (theta / 3).toFixed(6) + '° · max residual ' + pose.maxResidual.toExponential(2) + '°';
   if (progress < 1) {
     demoState.raf = requestAnimationFrame(demoFrame);
   } else {
     demoState = null;
-    demoStatus.innerHTML = '<strong>Complete.</strong> Thirty seconds elapsed; the sweep returned to 15° without a branch jump.';
+    var worst = 0;
+    for (var i = 0; i <= 120; i += 1) {
+      worst = Math.max(worst, solvePose(15 + i).maxResidual);
+    }
+    demoStatus.innerHTML = '<strong>Complete.</strong> Thirty seconds elapsed and the sweep returned to 15°. Largest measured residual over the sweep: ' + worst.toExponential(2) + '° (branch stays crossed: D remains below AB).';
     setTimeout(function () {
       if (!demoState) demoProgress.style.width = '0%';
     }, 1200);
@@ -817,7 +905,7 @@ function exportSvg() {
   out.push('<?xml version="1.0" encoding="UTF-8"?>');
   out.push('<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="880" viewBox="0 0 1280 880">');
   out.push('<rect width="100%" height="100%" fill="#08111f"/>');
-  out.push('<rect x="' + transform.x(-58).toFixed(2) + '" y="' + transform.y(78).toFixed(2) + '" width="' + (175 * transform.scale).toFixed(2) + '" height="' + (140 * transform.scale).toFixed(2) + '" rx="' + (8 * transform.scale).toFixed(2) + '" fill="#101c2c" stroke="#314963" stroke-width="2"/>');
+  out.push('<rect x="' + transform.x(-52).toFixed(2) + '" y="' + transform.y(74).toFixed(2) + '" width="' + (170 * transform.scale).toFixed(2) + '" height="' + (130 * transform.scale).toFixed(2) + '" rx="' + (8 * transform.scale).toFixed(2) + '" fill="#101c2c" stroke="#314963" stroke-width="2"/>');
   var degree;
   for (degree = 0; degree <= 135; degree += 5) {
     var major = degree % 15 === 0;
@@ -834,9 +922,10 @@ function exportSvg() {
   }
   svgLine(pose.A, pose.B, '#d7e3f4', 8);
   names.forEach(function (name) {
-    var seg = segments[name];
-    svgLine(seg.start, seg.end, seg.color, Math.max(5, seg.width * transform.scale));
-    svgLine(seg.start, seg.end, 'rgba(7,16,29,.52)', 2);
+    segments[name].forEach(function (seg) {
+      svgLine(seg.start, seg.end, seg.color, Math.max(2, seg.width * transform.scale));
+      if (!seg.pointer) svgLine(seg.start, seg.end, 'rgba(7,16,29,.52)', 2);
+    });
   });
   [['φ', 0, pose.angleC, 25, '#facc15'], ['φ', pose.angleC, pose.angleF, 31, '#4ade80'], ['φ', pose.angleF, pose.angleH, 37, '#60a5fa']].forEach(function (arc) {
     out.push('<path d="' + svgArcPath(transform, arc[1], arc[2], arc[3]) + '" fill="none" stroke="' + arc[4] + '" stroke-width="3" stroke-linecap="round"/>');
@@ -845,8 +934,8 @@ function exportSvg() {
     out.push('<text x="' + transform.x(pp[0]).toFixed(2) + '" y="' + transform.y(pp[1]).toFixed(2) + '" fill="' + arc[4] + '" font-size="20" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle" dominant-baseline="middle">φ</text>');
   });
   var joints = [
-    ['A', pose.A, '#f8fafc'], ['B', pose.B, '#f8fafc'], ['C', pose.C, TIER_COLORS[2]], ['D', pose.D, TIER_COLORS[1]],
-    ['E', pose.E, TIER_COLORS[4]], ['F', pose.F, TIER_COLORS[3]], ['G', pose.G, TIER_COLORS[6]], ['H', pose.H, TIER_COLORS[5]]
+    ['A', pose.A, '#f8fafc'], ['B', pose.B, '#f8fafc'], ['C', pose.C, TIER_COLORS[5]], ['D', pose.D, TIER_COLORS[4]],
+    ['E', pose.E, TIER_COLORS[4]], ['F', pose.F, TIER_COLORS[3]], ['G', pose.G, TIER_COLORS[2]], ['H', pose.H, TIER_COLORS[1]]
   ];
   joints.forEach(function (joint) {
     var x = transform.x(joint[1][0]);
@@ -882,7 +971,8 @@ function buildTierList() {
     var label = document.createElement('strong');
     label.textContent = LINK_LABELS[name];
     var tier = document.createElement('code');
-    tier.textContent = 'z tier ' + TIER_ORDER[name];
+    var z = TIER_Z[TIER_ORDER[name]];
+    tier.textContent = 'z ' + z[0].toFixed(1) + '–' + z[1].toFixed(1) + ' mm';
     row.appendChild(swatch);
     row.appendChild(label);
     row.appendChild(tier);
@@ -909,6 +999,25 @@ svgButton.addEventListener('click', exportSvg);
   control.addEventListener('change', function () { drawMechanism(currentPose); });
 });
 window.addEventListener('resize', function () { drawMechanism(currentPose); });
+
+function tierTable() {
+  var table = [];
+  for (var t = 0; t < TIER_Z.length; t += 1) {
+    table.push({ tier: t, z: TIER_Z[t], links: Object.keys(TIER_ORDER).filter(function (name) { return TIER_ORDER[name] === t; }).sort() });
+  }
+  return table;
+}
+
+window.kempeStudio = {
+  solvePose: solvePose,
+  startDemo: startDemo,
+  cancelDemo: cancelDemo,
+  setTheta: setTheta,
+  getTheta: function () { return currentTheta; },
+  tierTable: tierTable,
+  tierOrder: TIER_ORDER,
+  hubs: HUBS
+};
 
 buildTierList();
 setTheta(60, true);
