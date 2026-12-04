@@ -2,7 +2,7 @@
 
 **Exact Mechanical Angle-Trisection Linkage CAD Kit** — a zero-dependency, local-only design-and-verification package for a printable demonstrator of Alfred Bray Kempe's 1875 nested-contraparallelogram angle trisector.
 
-This repository is a **CAD-render-only study**. It has **not** been physically printed, assembled, measured, photographed, submitted, registered, deployed, or entered anywhere. Every printability statement is a nominal design intention that still requires independent physical validation.
+This repository is a **CAD-render-only study**. It has **not** been physically printed, assembled, measured, photographed, submitted, registered, or entered anywhere. Every printability statement is a nominal design intention that still requires independent physical validation.
 
 ## What is included
 
@@ -146,9 +146,9 @@ The AH input ray carries a recessed centreline groove and a pointed tip that rea
 
 Wantzel's 1837 theorem concerns only straightedge-and-compass constructions. It does not prohibit exact mechanisms outside that instrument class. Kempe's linkage uses rigid bars and revolute joints—additional algebraic constraints—and therefore does not contradict Wantzel. The interactive page explains this distinction in more detail.
 
-## Local-only boundary
+## Publication status
 
-This project intentionally does **not** include scripts or instructions to push, deploy, register, submit, or transmit anything. Git history, if initialized locally, is local-only unless a user independently chooses otherwise.
+This project intentionally does **not** include scripts or instructions to push, deploy, register, submit, or transmit anything. The repository is public on GitHub and the interactive studio is live at <https://aariv.xyz/kempe-trisector-lab/>. What is published is software and CAD data only; the design itself has not been submitted, registered, or entered anywhere.
 
 ## License
 
