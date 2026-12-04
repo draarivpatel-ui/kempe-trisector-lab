@@ -1055,6 +1055,12 @@ console.log(JSON.stringify({
 """
 
 
+SOCIAL_URL = 'https://aariv.xyz/kempe-trisector-lab/'
+# The only tags whose content may hold an absolute URL: this page's own
+# first-party Open Graph and Twitter tags, and only at its own address.
+SOCIAL_META = re.compile(r'<meta (?:property|name)="(?:og|twitter):[^"]+" content="' + re.escape(SOCIAL_URL) + r'[^"]*">')
+
+
 class TestOfflineStudio(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1067,11 +1073,32 @@ class TestOfflineStudio(unittest.TestCase):
         self.assertIn("connect-src 'none'", self.parser.csp)
         self.assertIn("default-src 'none'", self.parser.csp)
         self.assertEqual(self.parser.external, [])
-        urls = re.findall(r'https?://[^\s"\']+', self.text)
-        # The only URI is the required SVG XML namespace identifier.  It is a
+        # Absolute URLs are allowed only inside this page's own first-party
+        # social preview tags.  They describe the page to link unfurlers and
+        # are never fetched by the page itself.
+        without_social = SOCIAL_META.sub('', self.text)
+        urls = re.findall(r'https?://[^\s"\']+', without_social)
+        # The only other URI is the required SVG XML namespace identifier.  It is a
         # namespace name, not a fetched asset or network dependency.
         self.assertEqual(sorted(set(urls)), ['http://www.w3.org/2000/svg'])
         self.assertNotIn('cdn.', self.text.lower())
+
+    def test_social_preview_tags_and_card(self):
+        base = 'https://aariv.xyz/kempe-trisector-lab/'
+        card = base + 'docs/og-preview.png'
+        tags = dict(re.findall(r'<meta\s+(?:property|name)="([^"]+)"\s+content="([^"]*)">', self.text))
+        self.assertEqual(tags['og:url'], base)
+        self.assertEqual(tags['og:image'], card)
+        self.assertEqual(tags['twitter:card'], 'summary_large_image')
+        self.assertEqual(tags['twitter:image'], card)
+        self.assertIn('KempeTrisectorLab', tags['og:title'])
+        self.assertTrue(tags['og:description'].strip())
+        # These three first-party tags are the only meta tags that name a URL.
+        self.assertEqual(sorted(key for key, value in tags.items() if '://' in value), ['og:image', 'og:url', 'twitter:image'])
+        # The card they point at is a 1200 x 630, 8-bit RGB PNG.
+        header = (ROOT / 'docs' / 'og-preview.png').read_bytes()[:33]
+        self.assertEqual(header[:8], b'\x89PNG\r\n\x1a\n')
+        self.assertEqual(struct.unpack('>IIBB', header[16:26]), (1200, 630, 8, 2))
 
     def test_required_canvas_and_controls_exist(self):
         required_ids = {
