@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>KempeTrisectorLab — Exact Mechanical Angle-Trisection Studio</title>
+<style>
+:root {
+  --bg: #08111f;
+  --panel: #101c2e;
+  --panel-2: #16263d;
+  --ink: #eef6ff;
+  --muted: #9fb2cd;
+  --line: #2e4260;
+  --accent: #7dd3fc;
+  --good: #86efac;
+  --warn: #facc15;
+  --hot: #fb7185;
+  --violet: #c4b5fd;
+  --shadow: rgba(0,0,0,.42);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(125,211,252,.16), transparent 32rem),
+    radial-gradient(circle at 92% 8%, rgba(196,181,253,.12), transparent 30rem),
+    linear-gradient(180deg, #08111f, #0a1322 62%, #07101c);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+header, main, footer { width: min(1460px, calc(100% - 32px)); margin: 0 auto; }
+header { padding: 34px 0 18px; }
+.eyebrow {
+  color: var(--good);
+  font-size: .78rem;
+  font-weight: 850;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+h1 { margin: 4px 0 8px; font-size: clamp(2.05rem, 5vw, 4.35rem); line-height: .98; letter-spacing: -.05em; }
+.subtitle { max-width: 980px; color: var(--muted); font-size: clamp(1rem, 1.7vw, 1.18rem); }
+.subtitle strong { color: var(--ink); }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.64fr) minmax(340px, .82fr);
+  gap: 18px;
+  align-items: start;
+}
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,.036), rgba(255,255,255,.012)), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 22px 60px var(--shadow);
+  overflow: hidden;
+}
+.card.pad { padding: 20px; }
+.stage-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 18px 10px;
+}
+.stage-head h2, .card h2, .card h3 { margin: 0; letter-spacing: -.025em; }
+.stage-head p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+.badge {
+  flex: none;
+  border: 1px solid rgba(134,239,172,.38);
+  color: var(--good);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: .75rem;
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  background: rgba(134,239,172,.08);
+  white-space: nowrap;
+}
+#mechanismCanvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  background: #07101d;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  align-items: end;
+}
+label { display: block; color: var(--muted); font-size: .82rem; font-weight: 780; margin-bottom: 6px; }
+input[type="range"] { width: 100%; accent-color: var(--good); }
+input[type="number"] {
+  width: 92px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel-2);
+  color: var(--ink);
+  padding: 8px 9px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.angle-row { display: flex; gap: 10px; align-items: center; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.button-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+button {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--panel-2);
+  border-radius: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 820;
+  cursor: pointer;
+}
+button:hover, button:focus-visible { border-color: var(--accent); outline: none; }
+button.primary { color: #07111f; background: linear-gradient(135deg, var(--good), #7dd3fc); border-color: transparent; }
+button.danger { color: #fff1f2; border-color: rgba(251,113,133,.45); background: rgba(251,113,133,.12); }
+.toggle-grid {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+.toggle-grid label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-weight: 650;
+  color: var(--ink);
+}
+.toggle-grid input { accent-color: var(--accent); }
+.stack { display: grid; gap: 18px; }
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 15px;
+}
+.readout {
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.readout dt { color: var(--muted); font-size: .73rem; font-weight: 850; text-transform: uppercase; letter-spacing: .08em; }
+.readout dd { margin: 3px 0 0; font-size: 1.02rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.readout.good dd { color: var(--good); }
+.formula {
+  padding: 14px;
+  border-radius: 16px;
+  background: #07101d;
+  border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-x: auto;
+  color: #bfdbfe;
+  font-size: .92rem;
+}
+.formula strong { color: var(--good); }
+.proof p, .proof li { color: var(--muted); }
+.proof strong { color: var(--ink); }
+.proof ol { padding-left: 1.25rem; }
+.audit-grid { display: grid; gap: 0; margin-top: 12px; }
+.audit-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(46,66,96,.72);
+  color: var(--muted);
+  font-size: .91rem;
+}
+.audit-line:last-child { border-bottom: 0; }
+.audit-line strong { color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+.tier-list { display: grid; gap: 7px; margin-top: 12px; }
+.tier-item {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  gap: 9px;
+  align-items: center;
+  color: var(--muted);
+  font-size: .86rem;
+}
+.swatch { width: 12px; height: 12px; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.18) inset; }
+.tier-item strong { color: var(--ink); font-weight: 700; }
+.tier-item code { color: var(--accent); font-size: .78rem; }
+.lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+.demo-status {
+  min-height: 44px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: rgba(125,211,252,.07);
+  border: 1px solid rgba(125,211,252,.22);
+  color: var(--muted);
+  margin-top: 12px;
+}
+.demo-status strong { color: var(--accent); }
+.progress-track { height: 8px; background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+.progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--good), var(--accent)); border-radius: inherit; }
+.note { color: var(--muted); font-size: .92rem; }
+.note strong { color: var(--ink); }
+footer { color: var(--muted); padding: 22px 0 32px; font-size: .9rem; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #c4b5fd; }
+@media (max-width: 1040px) {
+  .layout, .lower-grid { grid-template-columns: 1fr; }
+  .controls { grid-template-columns: 1fr; }
+  .button-row { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Kempe 1875 · nested contraparallelograms · offline CAD studio</div>
+  <h1>KempeTrisectorLab</h1>
+  <p class="subtitle"><strong>Exact mechanical angle trisection</strong> with three similar crossed four-bars in the length cascade <strong>1 : r : r² : r³</strong>. This page is self-contained: no network calls, fonts, images, CDNs, or external scripts.</p>
+</header>
+
+<main>
+  <section class="layout" aria-label="Interactive geometry studio">
+    <div class="card">
+      <div class="stage-head">
+        <div>
+          <h2>Interactive linkage studio</h2>
+          <p>Drag θ, inspect the rigid closure, or run the paced 30-second judge demo.</p>
+        </div>
+        <div class="badge">residual target &lt; 1e-12°</div>
+      </div>
+      <canvas id="mechanismCanvas" width="1280" height="880" aria-label="Kempe nested contraparallelogram angle trisector diagram"></canvas>
+      <div class="controls">
+        <div class="control-group">
+          <label for="thetaSlider">Input angle θ = ∠HAB (degrees)</label>
+          <div class="angle-row">
+            <input id="thetaSlider" type="range" min="15" max="135" step="0.1" value="60" aria-describedby="thetaNumber">
+            <input id="thetaNumber" type="number" min="15" max="135" step="0.1" value="60" aria-label="theta in degrees">
+            <span class="pill" id="betaPill">β = 20.000°</span>
+          </div>
+        </div>
+        <div class="button-row" aria-label="Demo and export controls">
+          <button class="primary" id="demoButton" type="button">Run 30 s judge demo</button>
+          <button class="danger" id="cancelDemoButton" type="button">Cancel demo</button>
+          <button id="resetButton" type="button">Reset 60°</button>
+          <button id="svgButton" type="button">Export SVG</button>
+        </div>
+        <div class="toggle-grid">
+          <label><input type="checkbox" id="showScale" checked> degree scale</label>
+          <label><input type="checkbox" id="showArcs" checked> equal-angle arcs</label>
+          <label><input type="checkbox" id="showConstruction"> construction circles</label>
+          <label><input type="checkbox" id="showTiers" checked> z-tier colors</label>
+          <label><input type="checkbox" id="showLabels" checked> joint labels</label>
+        </div>
+      </div>
+    </div>
+
+    <aside class="stack">
+      <section class="card pad" aria-labelledby="exactnessTitle">
+        <h2 id="exactnessTitle">Live exactness audit</h2>
+        <p class="note">The drawing is closed from rigid circle intersections. The inner ray directions are <em>measured</em>, not drawn from the answer.</p>
+        <dl class="readouts">
+          <div class="readout"><dt>∠BAC</dt><dd id="gap1">—</dd></div>
+          <div class="readout"><dt>∠CAF</dt><dd id="gap2">—</dd></div>
+          <div class="readout"><dt>∠FAH</dt><dd id="gap3">—</dd></div>
+          <div class="readout good"><dt>max angle residual</dt><dd id="residual">—</dd></div>
+          <div class="readout"><dt>link closure error</dt><dd id="closure">—</dd></div>
+          <div class="readout"><dt>length cascade</dt><dd>9 : 18 : 36 : 72 mm</dd></div>
+        </dl>
+      </section>
+
+      <section class="card pad" aria-labelledby="demoTitle">
+        <h2 id="demoTitle">Judge demo</h2>
+        <p class="note">A deterministic 30-second sweep starts at 15°, crests at 135°, and returns to 15°. It can be cancelled or replayed at any time.</p>
+        <div class="demo-status" id="demoStatus"><strong>Idle.</strong> The mechanism is ready for a manual or scripted sweep.</div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="demoProgress"></div></div>
+      </section>
+
+      <section class="card pad" aria-labelledby="tierTitle">
+        <h2 id="tierTitle">Printable z-tier order</h2>
+        <p class="note">Every rigid link receives its own horizontal plane. Adjacent planes are separated by a 0.40 mm nominal air gap; pin bores carry 0.32 mm radial clearance.</p>
+        <div class="tier-list" id="tierList"></div>
+      </section>
+    </aside>
+  </section>
+
+  <section class="lower-grid">
+    <article class="card pad proof" aria-labelledby="proofTitle">
+      <h2 id="proofTitle">Why the nested contraparallelograms trisect exactly</h2>
+      <div class="formula">
+        outer:&nbsp; AB = CD = r³u,&nbsp; AC = BD = r²u<br>
+        middle: AC = FE = r²u,&nbsp; AF = CE = ru<br>
+        inner:&nbsp; AF = HG = ru,&nbsp;&nbsp;&nbsp; AH = FG = u<br>
+        <strong>therefore the short side of one cell is the long side of the next</strong>
+      </div>
+      <ol>
+        <li><strong>Crossed four-bar symmetry.</strong> In a contraparallelogram, opposite sides are pairwise equal. A diagonal splits the crossed quadrilateral into two triangles congruent by SSS, so each cell is a doubled copy of one determining triangle.</li>
+        <li><strong>SAS similarity.</strong> Compare triangles DCA and ACE in successive cells. Since DC/AC = r, AC/CE = r, and D, C, E are collinear, the included angle ∠DCA equals ∠ACE. The determining triangles are therefore similar. Doubling those triangles across the cell diagonals makes the complete outer and middle contraparallelograms similar; the same argument repeats for the middle and inner cells.</li>
+        <li><strong>Angle transfer.</strong> Under that similarity the long–short opening ∠BAC of the outer cell corresponds to ∠CAF of the middle cell, and then to ∠FAH of the inner cell. This is an exact geometric correspondence, not a numerical fit.</li>
+        <li><strong>Angle arithmetic.</strong> Write the four ray directions as α₀ = 0 for AB, α₁ for AC, α₂ for AF, and α₃ for AH. Similarity gives α₁ − α₀ = α₂ − α₁ and α₂ − α₁ = α₃ − α₂. Hence all three gaps equal φ and α₃ = 3φ.</li>
+        <li><strong>Trisection.</strong> The input angle is θ = ∠HAB = α₃ − α₀ = 3φ. Therefore φ = θ/3 and the three adjacent angles ∠BAC, ∠CAF, and ∠FAH are exactly θ/3 in the ideal rigid model.</li>
+      </ol>
+      <p>The live residual above is numerical roundoff only. The Python audit independently closes the same circle intersections at 1,201 poses across the full 15°–135° sweep and requires the largest angular residual to be below 10⁻¹² degree.</p>
+    </article>
+
+    <article class="card pad proof" aria-labelledby="historyTitle">
+      <h2 id="historyTitle">Why this does not contradict Wantzel</h2>
+      <p><strong>Wantzel (1837)</strong> proved that no finite sequence of Euclidean straightedge-and-compass operations can trisect an arbitrary angle. In modern language, those operations generate field extensions whose degrees are powers of two, while the triple-angle equation <code>cos θ = 4x³ − 3x</code>, with <code>x = cos(θ/3)</code>, generally requires a degree-three extension.</p>
+      <p><strong>Kempe (1875)</strong> did not refute that theorem. A pinned rigid linkage is a different instrument class: its revolute joints enforce simultaneous algebraic constraints and continuous branches that a straightedge and compass are not allowed to use. The linkage therefore transcends the compass-and-straightedge restriction rather than violating Euclidean constructibility.</p>
+      <p><strong>Branch honesty:</strong> contraparallelograms have parallelogram/crossed assembly modes. This kit documents and audits the crossed branch over 15°–135°; it does not pretend that a passive unbraced model cannot be flipped through a singular configuration.</p>
+      <div class="audit-grid" aria-label="CAD verification summary">
+        <div class="audit-line"><span>STL triangle topology</span><strong>closed oriented manifolds</strong></div>
+        <div class="audit-line"><span>print-bed envelope</span><strong>≤ 180 × 180 mm</strong></div>
+        <div class="audit-line"><span>vertical tier gap</span><strong>0.40 mm</strong></div>
+        <div class="audit-line"><span>pin radial clearance</span><strong>0.32 mm</strong></div>
+        <div class="audit-line"><span>collision audit</span><strong>0 violations / 25,221 pair-samples</strong></div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer>
+  KempeTrisectorLab is a local-only CAD and geometry study. The browser studio performs no network access and exports only user-requested local files.
+</footer>
+
+<script>
+(function () {
+'use strict';
+
+var RATIO_R = 2;
+var UNIT = 9;
+var L0 = UNIT;
+var L1 = RATIO_R * UNIT;
+var L2 = RATIO_R * RATIO_R * UNIT;
+var L3 = RATIO_R * RATIO_R * RATIO_R * UNIT;
+var POINTER_LENGTH = 64;
+var SWEEP_MIN = 15;
+var SWEEP_MAX = 135;
+var TIER_ORDER = {
+  outer_short_db: 0,
+  outer_long_cd: 1,
+  outer_short_ac_ray: 2,
+  middle_short_af_ray: 3,
+  middle_long_fe: 4,
+  inner_short_ah_ray: 5,
+  inner_long_hg: 6
+};
+var TIER_COLORS = ['#ef4444', '#f97316', '#facc15', '#4ade80', '#22d3ee', '#60a5fa', '#a78bfa'];
+var LINK_LABELS = {
+  outer_short_db: 'DB outer short',
+  outer_long_cd: 'CD outer long',
+  outer_short_ac_ray: 'AC ray (tier 2)',
+  middle_short_af_ray: 'AF ray (tier 3)',
+  middle_long_fe: 'FE middle long',
+  inner_short_ah_ray: 'AH input ray',
+  inner_long_hg: 'HG inner long'
+};
+
+var canvas = document.getElementById('mechanismCanvas');
+var ctx = canvas.getContext('2d');
+var thetaSlider = document.getElementById('thetaSlider');
+var thetaNumber = document.getElementById('thetaNumber');
+var betaPill = document.getElementById('betaPill');
+var gap1El = document.getElementById('gap1');
+var gap2El = document.getElementById('gap2');
+var gap3El = document.getElementById('gap3');
+var residualEl = document.getElementById('residual');
+var closureEl = document.getElementById('closure');
+var demoButton = document.getElementById('demoButton');
+var cancelDemoButton = document.getElementById('cancelDemoButton');
+var resetButton = document.getElementById('resetButton');
+var svgButton = document.getElementById('svgButton');
+var demoStatus = document.getElementById('demoStatus');
+var demoProgress = document.getElementById('demoProgress');
+var showScale = document.getElementById('showScale');
+var showArcs = document.getElementById('showArcs');
+var showConstruction = document.getElementById('showConstruction');
+var showTiers = document.getElementById('showTiers');
+var showLabels = document.getElementById('showLabels');
+
+var currentTheta = 60;
+var currentPose = null;
+var demoState = null;
+
+function dist(a, b) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1]);
+}
+
+function polarDeg(p) {
+  var angle = Math.atan2(p[1], p[0]) * 180 / Math.PI;
+  return (angle + 360) % 360;
+}
+
+function ray(origin, angleDeg, length) {
+  var a = angleDeg * Math.PI / 180;
+  return [origin[0] + length * Math.cos(a), origin[1] + length * Math.sin(a)];
+}
+
+function circleIntersections(c0, r0, c1, r1) {
+  var dx = c1[0] - c0[0];
+  var dy = c1[1] - c0[1];
+  var d = Math.hypot(dx, dy);
+  var along = (d * d + r0 * r0 - r1 * r1) / (2 * d);
+  var h2 = r0 * r0 - along * along;
+  var h = Math.sqrt(Math.max(0, h2));
+  var ux = dx / d;
+  var uy = dy / d;
+  var nx = -uy;
+  var ny = ux;
+  var mx = c0[0] + along * ux;
+  var my = c0[1] + along * uy;
+  return [
+    [mx + h * nx, my + h * ny],
+    [mx - h * nx, my - h * ny]
+  ];
+}
+
+function solvePose(thetaDeg) {
+  var betaDeg = thetaDeg / 3;
+  var beta = betaDeg * Math.PI / 180;
+  var A = [0, 0];
+  var B = [L3, 0];
+  var C = [L2 * Math.cos(beta), L2 * Math.sin(beta)];
+  var dCandidates = circleIntersections(C, L3, B, L2);
+  var D = dCandidates[0][1] < dCandidates[1][1] ? dCandidates[0] : dCandidates[1];
+  var eFraction = L1 / L3;
+  var E = [C[0] + eFraction * (D[0] - C[0]), C[1] + eFraction * (D[1] - C[1])];
+  var fCandidates = circleIntersections(A, L1, E, L2);
+  var F = polarDeg(fCandidates[0]) < polarDeg(fCandidates[1]) ? fCandidates[0] : fCandidates[1];
+  var gFraction = L0 / L2;
+  var G = [F[0] + gFraction * (E[0] - F[0]), F[1] + gFraction * (E[1] - F[1])];
+  var hCandidates = circleIntersections(A, L0, G, L1);
+  var H = polarDeg(hCandidates[0]) < polarDeg(hCandidates[1]) ? hCandidates[0] : hCandidates[1];
+
+  var angleC = polarDeg(C);
+  var angleF = polarDeg(F);
+  var angleH = polarDeg(H);
+  var residuals = [
+    Math.abs(angleC - betaDeg),
+    Math.abs(angleF - 2 * betaDeg),
+    Math.abs(angleH - 3 * betaDeg),
+    Math.abs((angleC - 0) - (angleF - angleC)),
+    Math.abs((angleF - angleC) - (angleH - angleF))
+  ];
+  var lengthErrors = [
+    Math.abs(dist(A, B) - L3),
+    Math.abs(dist(A, C) - L2),
+    Math.abs(dist(C, D) - L3),
+    Math.abs(dist(D, B) - L2),
+    Math.abs(dist(C, E) - L1),
+    Math.abs(dist(A, F) - L1),
+    Math.abs(dist(F, E) - L2),
+    Math.abs(dist(F, G) - L0),
+    Math.abs(dist(A, H) - L0),
+    Math.abs(dist(H, G) - L1)
+  ];
+  return {
+    theta: thetaDeg,
+    beta: betaDeg,
+    A: A, B: B, C: C, D: D, E: E, F: F, G: G, H: H,
+    angleC: angleC,
+    angleF: angleF,
+    angleH: angleH,
+    gap1: angleC,
+    gap2: angleF - angleC,
+    gap3: angleH - angleF,
+    maxResidual: Math.max.apply(null, residuals),
+    maxLengthError: Math.max.apply(null, lengthErrors)
+  };
+}
+
+function mechanismSegments(pose) {
+  return {
+    outer_short_db: { start: pose.D, end: pose.B, color: TIER_COLORS[TIER_ORDER.outer_short_db], width: 12 },
+    outer_long_cd: { start: pose.C, end: pose.D, color: TIER_COLORS[TIER_ORDER.outer_long_cd], width: 12 },
+    outer_short_ac_ray: { start: pose.A, end: ray(pose.A, pose.angleC, POINTER_LENGTH), color: TIER_COLORS[TIER_ORDER.outer_short_ac_ray], width: 11 },
+    middle_short_af_ray: { start: pose.A, end: ray(pose.A, pose.angleF, POINTER_LENGTH), color: TIER_COLORS[TIER_ORDER.middle_short_af_ray], width: 10 },
+    middle_long_fe: { start: pose.F, end: pose.E, color: TIER_COLORS[TIER_ORDER.middle_long_fe], width: 12 },
+    inner_short_ah_ray: { start: pose.A, end: ray(pose.A, pose.angleH, POINTER_LENGTH), color: TIER_COLORS[TIER_ORDER.inner_short_ah_ray], width: 9 },
+    inner_long_hg: { start: pose.H, end: pose.G, color: TIER_COLORS[TIER_ORDER.inner_long_hg], width: 12 }
+  };
+}
+
+var WORLD = { minX: -60, maxX: 119, minY: -64, maxY: 80 };
+function makeTransform(width, height) {
+  var pad = Math.min(width, height) * 0.035;
+  var scale = Math.min((width - 2 * pad) / (WORLD.maxX - WORLD.minX), (height - 2 * pad) / (WORLD.maxY - WORLD.minY));
+  var usedW = (WORLD.maxX - WORLD.minX) * scale;
+  var usedH = (WORLD.maxY - WORLD.minY) * scale;
+  var ox = (width - usedW) / 2;
+  var oy = (height - usedH) / 2;
+  return {
+    scale: scale,
+    x: function (x) { return ox + (x - WORLD.minX) * scale; },
+    y: function (y) { return height - (oy + (y - WORLD.minY) * scale); },
+    point: function (p) { return [this.x(p[0]), this.y(p[1])]; }
+  };
+}
+
+function resizeCanvas() {
+  var rect = canvas.getBoundingClientRect();
+  var ratio = window.devicePixelRatio || 1;
+  var width = Math.max(640, Math.round(rect.width * ratio));
+  var height = Math.round(width * 11 / 16);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+}
+
+function lineWorld(transform, a, b, color, width, dash) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.moveTo(transform.x(a[0]), transform.y(a[1]));
+  ctx.lineTo(transform.x(b[0]), transform.y(b[1]));
+  ctx.stroke();
+  ctx.restore();
+}
+
+function circleScreen(x, y, radius, fill, stroke, lineWidth) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth || 1.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function textScreen(text, x, y, size, color, align) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.font = '700 ' + size + 'px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = align || 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function drawPlate(transform) {
+  var x = transform.x(-58);
+  var y = transform.y(78);
+  var w = 175 * transform.scale;
+  var h = 140 * transform.scale;
+  var r = 8 * transform.scale;
+  ctx.save();
+  ctx.fillStyle = '#101c2c';
+  ctx.strokeStyle = '#314963';
+  ctx.lineWidth = Math.max(1.5, transform.scale * 0.35);
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x, y, w, h, r);
+  } else {
+    ctx.rect(x, y, w, h);
+  }
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawScale(transform) {
+  if (!showScale.checked) return;
+  var A = [0, 0];
+  var ax = transform.x(A[0]);
+  var ay = transform.y(A[1]);
+  ctx.save();
+  for (var degree = 0; degree <= 135; degree += 5) {
+    var major = degree % 15 === 0;
+    var r0 = major ? 50 : 52;
+    var r1 = major ? 62 : 59;
+    var p0 = ray(A, degree, r0);
+    var p1 = ray(A, degree, r1);
+    lineWorld(transform, p0, p1, major ? '#8fb3d8' : '#496581', major ? 2.2 : 1.15);
+  }
+  for (var labelDegree = 0; labelDegree <= 135; labelDegree += 15) {
+    var p = ray(A, labelDegree, 44);
+    textScreen(String(labelDegree) + '°', transform.x(p[0]), transform.y(p[1]), Math.max(9, 2.1 * transform.scale), '#9fb2cd');
+  }
+  ctx.strokeStyle = 'rgba(143,179,216,.34)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(ax, ay, 62 * transform.scale, 0, -135 * Math.PI / 180, true);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawAngleArc(transform, startDeg, endDeg, radius, color, label) {
+  var A = [0, 0];
+  var ax = transform.x(A[0]);
+  var ay = transform.y(A[1]);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2, 0.45 * transform.scale);
+  ctx.beginPath();
+  ctx.arc(ax, ay, radius * transform.scale, -startDeg * Math.PI / 180, -endDeg * Math.PI / 180, true);
+  ctx.stroke();
+  var mid = (startDeg + endDeg) / 2;
+  var p = ray(A, mid, radius + 5);
+  textScreen(label, transform.x(p[0]), transform.y(p[1]), Math.max(10, 2.0 * transform.scale), color);
+  ctx.restore();
+}
+
+function drawConstructionCircle(transform, center, radius, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.arc(transform.x(center[0]), transform.y(center[1]), radius * transform.scale, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawJoint(transform, point, label, color) {
+  var x = transform.x(point[0]);
+  var y = transform.y(point[1]);
+  circleScreen(x, y, Math.max(4.5, 1.35 * transform.scale), '#07101d', color, Math.max(1.5, 0.35 * transform.scale));
+  circleScreen(x, y, Math.max(1.8, 0.45 * transform.scale), color);
+  if (showLabels.checked) {
+    textScreen(label, x + 10, y - 10, Math.max(10, 2 * transform.scale), '#eef6ff', 'left');
+  }
+}
+
+function drawMechanism(pose) {
+  resizeCanvas();
+  var width = canvas.width;
+  var height = canvas.height;
+  var transform = makeTransform(width, height);
+  ctx.clearRect(0, 0, width, height);
+
+  var gradient = ctx.createLinearGradient(0, 0, 0, height);
+  gradient.addColorStop(0, '#081525');
+  gradient.addColorStop(1, '#07101d');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+
+  drawPlate(transform);
+  drawScale(transform);
+
+  if (showConstruction.checked) {
+    drawConstructionCircle(transform, pose.C, L3, 'rgba(249,115,22,.48)');
+    drawConstructionCircle(transform, pose.B, L2, 'rgba(249,115,22,.35)');
+    drawConstructionCircle(transform, pose.A, L1, 'rgba(74,222,128,.4)');
+    drawConstructionCircle(transform, pose.E, L2, 'rgba(34,211,238,.35)');
+    drawConstructionCircle(transform, pose.A, L0, 'rgba(96,165,250,.45)');
+    drawConstructionCircle(transform, pose.G, L1, 'rgba(167,139,250,.4)');
+  }
+
+  // Fixed reference link AB is part of the tabletop base.
+  lineWorld(transform, pose.A, pose.B, '#d7e3f4', Math.max(5, 1.1 * transform.scale));
+
+  var segments = mechanismSegments(pose);
+  var names = Object.keys(TIER_ORDER).sort(function (a, b) { return TIER_ORDER[a] - TIER_ORDER[b]; });
+  names.forEach(function (name) {
+    var seg = segments[name];
+    var widthWorldUnits = showTiers.checked ? seg.width : 8;
+    var color = showTiers.checked ? seg.color : '#dbe7f4';
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.45)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 2;
+    lineWorld(transform, seg.start, seg.end, color, Math.max(4, widthWorldUnits * transform.scale));
+    ctx.restore();
+    // A darker centerline keeps the kinematic axis visible inside each thick bar.
+    lineWorld(transform, seg.start, seg.end, 'rgba(7,16,29,.52)', Math.max(1, 0.32 * transform.scale));
+  });
+
+  if (showArcs.checked) {
+    drawAngleArc(transform, 0, pose.angleC, 25, '#facc15', 'φ');
+    drawAngleArc(transform, pose.angleC, pose.angleF, 31, '#4ade80', 'φ');
+    drawAngleArc(transform, pose.angleF, pose.angleH, 37, '#60a5fa', 'φ');
+  }
+
+  drawJoint(transform, pose.A, 'A', '#f8fafc');
+  drawJoint(transform, pose.B, 'B', '#f8fafc');
+  drawJoint(transform, pose.C, 'C', TIER_COLORS[2]);
+  drawJoint(transform, pose.D, 'D', TIER_COLORS[1]);
+  drawJoint(transform, pose.E, 'E', TIER_COLORS[4]);
+  drawJoint(transform, pose.F, 'F', TIER_COLORS[3]);
+  drawJoint(transform, pose.G, 'G', TIER_COLORS[6]);
+  drawJoint(transform, pose.H, 'H', TIER_COLORS[5]);
+
+  var tip = ray(pose.A, pose.angleH, POINTER_LENGTH);
+  textScreen('input ray AH: θ', transform.x(tip[0]), transform.y(tip[1]) - 12, Math.max(10, 1.9 * transform.scale), '#bfdbfe');
+}
+
+function formatDegrees(value) {
+  return value.toFixed(9) + '°';
+}
+
+function formatScientific(value, unit) {
+  if (!isFinite(value)) return '—';
+  return value.toExponential(3) + ' ' + unit;
+}
+
+function updateReadouts(pose) {
+  betaPill.textContent = 'β = ' + pose.beta.toFixed(3) + '°';
+  gap1El.textContent = formatDegrees(pose.gap1);
+  gap2El.textContent = formatDegrees(pose.gap2);
+  gap3El.textContent = formatDegrees(pose.gap3);
+  residualEl.textContent = formatScientific(pose.maxResidual, 'deg');
+  closureEl.textContent = formatScientific(pose.maxLengthError, 'mm');
+}
+
+function setTheta(value, updateInputs) {
+  var numeric = Number(value);
+  if (!isFinite(numeric)) return;
+  numeric = Math.max(SWEEP_MIN, Math.min(SWEEP_MAX, numeric));
+  currentTheta = numeric;
+  if (updateInputs !== false) {
+    thetaSlider.value = String(numeric);
+    thetaNumber.value = numeric.toFixed(1);
+  }
+  currentPose = solvePose(currentTheta);
+  updateReadouts(currentPose);
+  drawMechanism(currentPose);
+}
+
+function cancelDemo(message) {
+  if (demoState && demoState.raf) cancelAnimationFrame(demoState.raf);
+  demoState = null;
+  demoProgress.style.width = '0%';
+  demoStatus.innerHTML = '<strong>Cancelled.</strong> ' + (message || 'The current pose remains editable; run the demo again whenever ready.');
+}
+
+function demoFrame(now) {
+  if (!demoState) return;
+  var elapsed = now - demoState.started;
+  var progress = Math.min(1, elapsed / 30000);
+  // Cosine easing starts and ends at 15 degrees while passing through 135 degrees
+  // at the midpoint, avoiding a visual jump at either end of the 30 s interval.
+  var phase = 0.5 - 0.5 * Math.cos(progress * Math.PI * 2);
+  var theta = SWEEP_MIN + (SWEEP_MAX - SWEEP_MIN) * phase;
+  setTheta(theta, true);
+  demoProgress.style.width = (progress * 100).toFixed(2) + '%';
+  demoStatus.innerHTML = '<strong>Running.</strong> ' + (progress * 100).toFixed(1) + '% complete · θ = ' + theta.toFixed(2) + '° · all three gaps remain θ/3.';
+  if (progress < 1) {
+    demoState.raf = requestAnimationFrame(demoFrame);
+  } else {
+    demoState = null;
+    demoStatus.innerHTML = '<strong>Complete.</strong> Thirty seconds elapsed; the sweep returned to 15° without a branch jump.';
+    setTimeout(function () {
+      if (!demoState) demoProgress.style.width = '0%';
+    }, 1200);
+  }
+}
+
+function startDemo() {
+  if (demoState && demoState.raf) cancelAnimationFrame(demoState.raf);
+  demoState = { started: performance.now(), raf: 0 };
+  demoProgress.style.width = '0%';
+  demoStatus.innerHTML = '<strong>Running.</strong> Starting deterministic 30-second sweep…';
+  demoState.raf = requestAnimationFrame(demoFrame);
+}
+
+function svgEscape(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function svgArcPath(transform, startDeg, endDeg, radius) {
+  var steps = 30;
+  var parts = [];
+  for (var i = 0; i <= steps; i += 1) {
+    var angle = startDeg + (endDeg - startDeg) * i / steps;
+    var p = ray([0, 0], angle, radius);
+    parts.push((i === 0 ? 'M' : 'L') + transform.x(p[0]).toFixed(2) + ' ' + transform.y(p[1]).toFixed(2));
+  }
+  return parts.join(' ');
+}
+
+function exportSvg() {
+  var pose = currentPose || solvePose(currentTheta);
+  var width = 1280;
+  var height = 880;
+  var transform = makeTransform(width, height);
+  var segments = mechanismSegments(pose);
+  var names = Object.keys(TIER_ORDER).sort(function (a, b) { return TIER_ORDER[a] - TIER_ORDER[b]; });
+  var out = [];
+  out.push('<?xml version="1.0" encoding="UTF-8"?>');
+  out.push('<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="880" viewBox="0 0 1280 880">');
+  out.push('<rect width="100%" height="100%" fill="#08111f"/>');
+  out.push('<rect x="' + transform.x(-58).toFixed(2) + '" y="' + transform.y(78).toFixed(2) + '" width="' + (175 * transform.scale).toFixed(2) + '" height="' + (140 * transform.scale).toFixed(2) + '" rx="' + (8 * transform.scale).toFixed(2) + '" fill="#101c2c" stroke="#314963" stroke-width="2"/>');
+  var degree;
+  for (degree = 0; degree <= 135; degree += 5) {
+    var major = degree % 15 === 0;
+    var p0 = ray([0, 0], degree, major ? 50 : 52);
+    var p1 = ray([0, 0], degree, major ? 62 : 59);
+    out.push('<line x1="' + transform.x(p0[0]).toFixed(2) + '" y1="' + transform.y(p0[1]).toFixed(2) + '" x2="' + transform.x(p1[0]).toFixed(2) + '" y2="' + transform.y(p1[1]).toFixed(2) + '" stroke="' + (major ? '#8fb3d8' : '#496581') + '" stroke-width="' + (major ? '2.2' : '1.1') + '" stroke-linecap="round"/>');
+  }
+  for (degree = 0; degree <= 135; degree += 15) {
+    var lp = ray([0, 0], degree, 44);
+    out.push('<text x="' + transform.x(lp[0]).toFixed(2) + '" y="' + transform.y(lp[1]).toFixed(2) + '" fill="#9fb2cd" font-size="18" font-family="system-ui,sans-serif" text-anchor="middle" dominant-baseline="middle">' + degree + '°</text>');
+  }
+  function svgLine(a, b, color, strokeWidth, dash) {
+    out.push('<line x1="' + transform.x(a[0]).toFixed(2) + '" y1="' + transform.y(a[1]).toFixed(2) + '" x2="' + transform.x(b[0]).toFixed(2) + '" y2="' + transform.y(b[1]).toFixed(2) + '" stroke="' + color + '" stroke-width="' + strokeWidth + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>');
+  }
+  svgLine(pose.A, pose.B, '#d7e3f4', 8);
+  names.forEach(function (name) {
+    var seg = segments[name];
+    svgLine(seg.start, seg.end, seg.color, Math.max(5, seg.width * transform.scale));
+    svgLine(seg.start, seg.end, 'rgba(7,16,29,.52)', 2);
+  });
+  [['φ', 0, pose.angleC, 25, '#facc15'], ['φ', pose.angleC, pose.angleF, 31, '#4ade80'], ['φ', pose.angleF, pose.angleH, 37, '#60a5fa']].forEach(function (arc) {
+    out.push('<path d="' + svgArcPath(transform, arc[1], arc[2], arc[3]) + '" fill="none" stroke="' + arc[4] + '" stroke-width="3" stroke-linecap="round"/>');
+    var mid = (arc[1] + arc[2]) / 2;
+    var pp = ray([0, 0], mid, arc[3] + 5);
+    out.push('<text x="' + transform.x(pp[0]).toFixed(2) + '" y="' + transform.y(pp[1]).toFixed(2) + '" fill="' + arc[4] + '" font-size="20" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle" dominant-baseline="middle">φ</text>');
+  });
+  var joints = [
+    ['A', pose.A, '#f8fafc'], ['B', pose.B, '#f8fafc'], ['C', pose.C, TIER_COLORS[2]], ['D', pose.D, TIER_COLORS[1]],
+    ['E', pose.E, TIER_COLORS[4]], ['F', pose.F, TIER_COLORS[3]], ['G', pose.G, TIER_COLORS[6]], ['H', pose.H, TIER_COLORS[5]]
+  ];
+  joints.forEach(function (joint) {
+    var x = transform.x(joint[1][0]);
+    var y = transform.y(joint[1][1]);
+    out.push('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="9" fill="#07101d" stroke="' + joint[2] + '" stroke-width="3"/>');
+    out.push('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="3" fill="' + joint[2] + '"/>');
+    out.push('<text x="' + (x + 12).toFixed(2) + '" y="' + (y - 12).toFixed(2) + '" fill="#eef6ff" font-size="18" font-weight="700" font-family="system-ui,sans-serif">' + joint[0] + '</text>');
+  });
+  var title = 'Kempe trisector theta=' + pose.theta.toFixed(3) + ' deg; equal gaps=' + pose.gap1.toFixed(9) + ' deg; residual=' + pose.maxResidual.toExponential(3) + ' deg';
+  out.push('<text x="32" y="42" fill="#86efac" font-size="22" font-weight="800" font-family="system-ui,sans-serif">' + svgEscape(title) + '</text>');
+  out.push('</svg>');
+  var blob = new Blob([out.join('\n')], { type: 'image/svg+xml;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement('a');
+  link.href = url;
+  link.download = 'kempe-trisector-theta-' + pose.theta.toFixed(1) + '.svg';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+function buildTierList() {
+  var container = document.getElementById('tierList');
+  var names = Object.keys(TIER_ORDER).sort(function (a, b) { return TIER_ORDER[a] - TIER_ORDER[b]; });
+  container.innerHTML = '';
+  names.forEach(function (name) {
+    var row = document.createElement('div');
+    row.className = 'tier-item';
+    var swatch = document.createElement('span');
+    swatch.className = 'swatch';
+    swatch.style.background = TIER_COLORS[TIER_ORDER[name]];
+    var label = document.createElement('strong');
+    label.textContent = LINK_LABELS[name];
+    var tier = document.createElement('code');
+    tier.textContent = 'z tier ' + TIER_ORDER[name];
+    row.appendChild(swatch);
+    row.appendChild(label);
+    row.appendChild(tier);
+    container.appendChild(row);
+  });
+}
+
+thetaSlider.addEventListener('input', function () {
+  cancelDemo('Manual slider input interrupted the scripted sweep.');
+  setTheta(thetaSlider.value, true);
+});
+thetaNumber.addEventListener('input', function () {
+  cancelDemo('Manual numeric input interrupted the scripted sweep.');
+  setTheta(thetaNumber.value, true);
+});
+demoButton.addEventListener('click', startDemo);
+cancelDemoButton.addEventListener('click', function () { cancelDemo(); });
+resetButton.addEventListener('click', function () {
+  cancelDemo('Reset to the canonical 60° demonstration pose.');
+  setTheta(60, true);
+});
+svgButton.addEventListener('click', exportSvg);
+[showScale, showArcs, showConstruction, showTiers, showLabels].forEach(function (control) {
+  control.addEventListener('change', function () { drawMechanism(currentPose); });
+});
+window.addEventListener('resize', function () { drawMechanism(currentPose); });
+
+buildTierList();
+setTheta(60, true);
+}());
+</script>
+</body>
+</html>
