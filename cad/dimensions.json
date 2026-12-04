@@ -296,8 +296,8 @@
       {
         "angle_deg": 124.244026,
         "origin_mm": [
-          144.2578744704258,
-          26.240656560661982
+          144.25787447,
+          26.2406565607
         ],
         "part": "db",
         "tier": 0,
@@ -309,8 +309,8 @@
       {
         "angle_deg": 4.244026,
         "origin_mm": [
-          56.500000000000014,
-          63.79422863405994
+          56.5,
+          63.7942286341
         ],
         "part": "hg",
         "tier": 1,
@@ -322,8 +322,8 @@
       {
         "angle_deg": -15.755974,
         "origin_mm": [
-          65.78879997614162,
-          67.57017697435771
+          65.7887999761,
+          67.5701769744
         ],
         "part": "fe",
         "tier": 2,
@@ -348,8 +348,8 @@
       {
         "angle_deg": -35.755974,
         "origin_mm": [
-          85.8289343482927,
-          68.31272515972407
+          85.8289343483,
+          68.3127251597
         ],
         "part": "cd",
         "tier": 4,
@@ -399,8 +399,8 @@
       },
       {
         "center_xy_mm": [
-          85.8289343482927,
-          68.31272515972407
+          85.8289343483,
+          68.3127251597
         ],
         "joint": "C",
         "part": "pin_C",
@@ -412,8 +412,8 @@
       },
       {
         "center_xy_mm": [
-          144.2578744704258,
-          26.240656560661982
+          144.25787447,
+          26.2406565607
         ],
         "joint": "D",
         "part": "pin_D",
@@ -425,8 +425,8 @@
       },
       {
         "center_xy_mm": [
-          100.43616937882598,
-          57.794708009958555
+          100.436169379,
+          57.79470801
         ],
         "joint": "E",
         "part": "pin_E",
@@ -438,8 +438,8 @@
       },
       {
         "center_xy_mm": [
-          65.78879997614162,
-          67.57017697435771
+          65.7887999761,
+          67.5701769744
         ],
         "joint": "F",
         "part": "pin_F",
@@ -451,8 +451,8 @@
       },
       {
         "center_xy_mm": [
-          74.4506423268127,
-          65.12630973325791
+          74.4506423268,
+          65.1263097333
         ],
         "joint": "G",
         "part": "pin_G",
@@ -464,8 +464,8 @@
       },
       {
         "center_xy_mm": [
-          56.500000000000014,
-          63.79422863405994
+          56.5,
+          63.7942286341
         ],
         "joint": "H",
         "part": "pin_H",
@@ -568,13 +568,14 @@
     "clearance_rule_mm": 0.3,
     "collision_violations": 0,
     "exemption_rule": "primitives sharing an owner or a joint tag are the joined pair; a support is exempt only from the single link designed to rest on it; every other pair is tested",
+    "metadata_tie_rule": "minimum and tightest-pair ties are ordered by 12-significant-digit gap, theta, then pair name; collision violations are evaluated on unrounded geometry",
     "min_planar_gap_mm": 0.5,
     "min_vertical_gap_between_plan_overlapping_solids_mm": {
-      "at_theta_deg": 135.0,
+      "at_theta_deg": 15.0,
       "min_vertical_gap_mm": 0.6,
       "pair": [
-        "HG inner long link (tier 1) capsule",
-        "FE middle long link (tier 2) capsule"
+        "AF middle ray (tier 3) capsule",
+        "CD outer long link (tier 4) capsule"
       ]
     },
     "minimum_gap_by_category": {
@@ -597,7 +598,7 @@
         ]
       },
       "base_collar/link_body (base vs db)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 61.6,
         "pair": [
           "A collar",
@@ -633,7 +634,7 @@
         ]
       },
       "base_collar/pin_tip (base vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 1.48,
         "pair": [
           "A collar",
@@ -651,7 +652,7 @@
         ]
       },
       "base_pier/link_body (ah_ray vs base)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 6.92,
         "pair": [
           "AF standoff pier",
@@ -705,7 +706,7 @@
         ]
       },
       "base_pier/link_body (base vs hg)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 6.92,
         "pair": [
           "AF standoff pier",
@@ -723,7 +724,7 @@
         ]
       },
       "base_pier/pin_flange (base vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 8.82,
         "pair": [
           "AF standoff pier",
@@ -741,7 +742,7 @@
         ]
       },
       "base_pier/pin_ridge (base vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 9.0,
         "pair": [
           "AF standoff pier",
@@ -759,7 +760,7 @@
         ]
       },
       "base_pier/pin_shank (base vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 9.62,
         "pair": [
           "AF standoff pier",
@@ -777,7 +778,7 @@
         ]
       },
       "base_pier/pin_tip (base vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 9.8,
         "pair": [
           "AF standoff pier",
@@ -795,7 +796,7 @@
         ]
       },
       "base_pier/standoff_hub (ah_ray vs base)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 7.52,
         "pair": [
           "AF standoff pier",
@@ -885,7 +886,7 @@
         ]
       },
       "base_rib/link_body (base vs db)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 53.1502,
         "pair": [
           "AH guide rib",
@@ -903,7 +904,7 @@
         ]
       },
       "base_rib/pin_shank (base vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 10.4467,
         "pair": [
           "AH guide rib",
@@ -957,7 +958,7 @@
         ]
       },
       "link_body/pin_flange (ac_ray vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 4.9,
         "pair": [
           "AC outer ray (tier 5) capsule",
@@ -975,7 +976,7 @@
         ]
       },
       "link_body/pin_flange (af_ray vs pin)": {
-        "at_theta_deg": 134.7,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 4.7,
         "pair": [
           "AF middle ray (tier 3) capsule",
@@ -1011,7 +1012,7 @@
         ]
       },
       "link_body/pin_flange (cd vs pin)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 9.5,
         "pair": [
           "CD outer long link (tier 4) capsule",
@@ -1029,7 +1030,7 @@
         ]
       },
       "link_body/pin_flange (db vs pin)": {
-        "at_theta_deg": 134.8,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 27.5,
         "pair": [
           "DB outer short link (tier 0) capsule",
@@ -1047,7 +1048,7 @@
         ]
       },
       "link_body/pin_flange (fe vs pin)": {
-        "at_theta_deg": 134.7,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 0.5,
         "pair": [
           "FE middle long link (tier 2) capsule",
@@ -1065,7 +1066,7 @@
         ]
       },
       "link_body/pin_flange (hg vs pin)": {
-        "at_theta_deg": 134.2,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 9.5,
         "pair": [
           "HG inner long link (tier 1) capsule",
@@ -1083,7 +1084,7 @@
         ]
       },
       "link_body/pin_ridge (ah_ray vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 0.68,
         "pair": [
           "AH input ray (tier 0) capsule",
@@ -1101,7 +1102,7 @@
         ]
       },
       "link_body/pin_ridge (cd vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 9.68,
         "pair": [
           "CD outer long link (tier 4) capsule",
@@ -1119,7 +1120,7 @@
         ]
       },
       "link_body/pin_ridge (db vs pin)": {
-        "at_theta_deg": 134.8,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 27.68,
         "pair": [
           "DB outer short link (tier 0) capsule",
@@ -1137,7 +1138,7 @@
         ]
       },
       "link_body/pin_ridge (fe vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 0.68,
         "pair": [
           "FE middle long link (tier 2) capsule",
@@ -1155,7 +1156,7 @@
         ]
       },
       "link_body/pin_ridge (hg vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 9.68,
         "pair": [
           "HG inner long link (tier 1) capsule",
@@ -1173,7 +1174,7 @@
         ]
       },
       "link_body/pin_shank (ac_ray vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 5.7,
         "pair": [
           "AC outer ray (tier 5) capsule",
@@ -1209,7 +1210,7 @@
         ]
       },
       "link_body/pin_shank (ah_ray vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 1.3,
         "pair": [
           "AH input ray (tier 0) capsule",
@@ -1227,7 +1228,7 @@
         ]
       },
       "link_body/pin_shank (cd vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 10.3,
         "pair": [
           "CD outer long link (tier 4) capsule",
@@ -1245,11 +1246,11 @@
         ]
       },
       "link_body/pin_shank (db vs pin)": {
-        "at_theta_deg": 134.8,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 28.3,
         "pair": [
           "DB outer short link (tier 0) capsule",
-          "D pin shank"
+          "B pin shank"
         ],
         "z_ranges_mm": [
           [
@@ -1257,13 +1258,13 @@
             8.0
           ],
           [
-            6.1,
-            21.5
+            1.1,
+            7.1
           ]
         ]
       },
       "link_body/pin_shank (fe vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 1.3,
         "pair": [
           "FE middle long link (tier 2) capsule",
@@ -1281,7 +1282,7 @@
         ]
       },
       "link_body/pin_shank (hg vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 1.3,
         "pair": [
           "HG inner long link (tier 1) capsule",
@@ -1299,7 +1300,7 @@
         ]
       },
       "link_body/pin_tip (ah_ray vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 1.48,
         "pair": [
           "AH input ray (tier 0) capsule",
@@ -1317,7 +1318,7 @@
         ]
       },
       "link_body/pin_tip (cd vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 10.48,
         "pair": [
           "CD outer long link (tier 4) capsule",
@@ -1335,7 +1336,7 @@
         ]
       },
       "link_body/pin_tip (db vs pin)": {
-        "at_theta_deg": 134.8,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 28.48,
         "pair": [
           "DB outer short link (tier 0) capsule",
@@ -1353,7 +1354,7 @@
         ]
       },
       "link_body/pin_tip (fe vs pin)": {
-        "at_theta_deg": 134.5,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 1.48,
         "pair": [
           "FE middle long link (tier 2) capsule",
@@ -1371,7 +1372,7 @@
         ]
       },
       "link_body/pin_tip (hg vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 10.48,
         "pair": [
           "HG inner long link (tier 1) capsule",
@@ -1389,7 +1390,7 @@
         ]
       },
       "link_body/standoff_hub (af_ray vs cd)": {
-        "at_theta_deg": 134.7,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 26.2,
         "pair": [
           "AF middle ray (tier 3) hub at A",
@@ -1461,7 +1462,7 @@
         ]
       },
       "link_body/standoff_hub (db vs fe)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 44.2,
         "pair": [
           "DB outer short link (tier 0) hub at D",
@@ -1497,7 +1498,7 @@
         ]
       },
       "pin_flange/pin_flange (pin vs pin)": {
-        "at_theta_deg": 134.7,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 29.4,
         "pair": [
           "A pin flange",
@@ -1515,7 +1516,7 @@
         ]
       },
       "pin_flange/pin_shank (pin vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 3.2,
         "pair": [
           "A pin shank",
@@ -1533,7 +1534,7 @@
         ]
       },
       "pin_flange/standoff_hub (af_ray vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 10.1,
         "pair": [
           "AF middle ray (tier 3) hub at A",
@@ -1569,7 +1570,7 @@
         ]
       },
       "pin_flange/standoff_hub (cd vs pin)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 10.1,
         "pair": [
           "CD outer long link (tier 4) hub at C",
@@ -1587,7 +1588,7 @@
         ]
       },
       "pin_flange/standoff_hub (db vs pin)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 28.1,
         "pair": [
           "DB outer short link (tier 0) hub at D",
@@ -1605,7 +1606,7 @@
         ]
       },
       "pin_flange/standoff_hub (fe vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 1.1,
         "pair": [
           "FE middle long link (tier 2) hub at F",
@@ -1623,7 +1624,7 @@
         ]
       },
       "pin_flange/standoff_hub (hg vs pin)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 10.1,
         "pair": [
           "HG inner long link (tier 1) hub at G",
@@ -1641,7 +1642,7 @@
         ]
       },
       "pin_ridge/pin_ridge (pin vs pin)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 29.76,
         "pair": [
           "E pin ridge",
@@ -1659,7 +1660,7 @@
         ]
       },
       "pin_ridge/pin_shank (pin vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 3.38,
         "pair": [
           "A pin shank",
@@ -1677,25 +1678,25 @@
         ]
       },
       "pin_ridge/pin_tip (pin vs pin)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 30.56,
         "pair": [
-          "E pin tip",
-          "F pin ridge"
+          "E pin ridge",
+          "F pin tip"
         ],
         "z_ranges_mm": [
           [
-            12.3,
-            12.7
-          ],
-          [
             12.7,
             13.05
+          ],
+          [
+            12.3,
+            12.7
           ]
         ]
       },
       "pin_ridge/standoff_hub (af_ray vs pin)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 28.28,
         "pair": [
           "AF middle ray (tier 3) hub at A",
@@ -1713,7 +1714,7 @@
         ]
       },
       "pin_ridge/standoff_hub (db vs pin)": {
-        "at_theta_deg": 134.6,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 46.28,
         "pair": [
           "DB outer short link (tier 0) hub at D",
@@ -1731,7 +1732,7 @@
         ]
       },
       "pin_shank/pin_shank (pin vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 4.0,
         "pair": [
           "A pin shank",
@@ -1749,7 +1750,7 @@
         ]
       },
       "pin_shank/pin_tip (pin vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 4.18,
         "pair": [
           "A pin shank",
@@ -1767,7 +1768,7 @@
         ]
       },
       "pin_shank/standoff_hub (af_ray vs pin)": {
-        "at_theta_deg": 134.7,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 28.9,
         "pair": [
           "AF middle ray (tier 3) hub at A",
@@ -1785,7 +1786,7 @@
         ]
       },
       "pin_shank/standoff_hub (ah_ray vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 1.9,
         "pair": [
           "AH input ray (tier 0) hub at H",
@@ -1803,7 +1804,7 @@
         ]
       },
       "pin_shank/standoff_hub (cd vs pin)": {
-        "at_theta_deg": 134.7,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 28.9,
         "pair": [
           "CD outer long link (tier 4) hub at C",
@@ -1821,7 +1822,7 @@
         ]
       },
       "pin_shank/standoff_hub (db vs pin)": {
-        "at_theta_deg": 134.6,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 46.9,
         "pair": [
           "DB outer short link (tier 0) hub at D",
@@ -1839,7 +1840,7 @@
         ]
       },
       "pin_shank/standoff_hub (fe vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 10.9,
         "pair": [
           "FE middle long link (tier 2) hub at F",
@@ -1875,7 +1876,7 @@
         ]
       },
       "pin_tip/pin_tip (pin vs pin)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 31.36,
         "pair": [
           "E pin tip",
@@ -1893,7 +1894,7 @@
         ]
       },
       "pin_tip/standoff_hub (af_ray vs pin)": {
-        "at_theta_deg": 134.7,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 29.08,
         "pair": [
           "AF middle ray (tier 3) hub at A",
@@ -1911,7 +1912,7 @@
         ]
       },
       "pin_tip/standoff_hub (ah_ray vs pin)": {
-        "at_theta_deg": 135.0,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 11.08,
         "pair": [
           "AH input ray (tier 0) hub at H",
@@ -1929,7 +1930,7 @@
         ]
       },
       "pin_tip/standoff_hub (db vs pin)": {
-        "at_theta_deg": 134.6,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 47.08,
         "pair": [
           "DB outer short link (tier 0) hub at D",
@@ -1947,7 +1948,7 @@
         ]
       },
       "pin_tip/standoff_hub (fe vs pin)": {
-        "at_theta_deg": 134.2,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 11.08,
         "pair": [
           "FE middle long link (tier 2) hub at E",
@@ -1965,7 +1966,7 @@
         ]
       },
       "pin_tip/standoff_hub (hg vs pin)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 2.08,
         "pair": [
           "HG inner long link (tier 1) hub at G",
@@ -1983,7 +1984,7 @@
         ]
       },
       "standoff_hub/standoff_hub (af_ray vs cd)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 26.8,
         "pair": [
           "AF middle ray (tier 3) hub at A",
@@ -2055,7 +2056,7 @@
         ]
       },
       "standoff_hub/standoff_hub (db vs fe)": {
-        "at_theta_deg": 134.9,
+        "at_theta_deg": 15.0,
         "min_planar_gap_mm": 44.8,
         "pair": [
           "DB outer short link (tier 0) hub at D",
@@ -2103,7 +2104,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 20.2
+        "theta_deg": 15.0
       },
       {
         "pair": [
@@ -2111,7 +2112,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 30.6
+        "theta_deg": 15.1
       },
       {
         "pair": [
@@ -2119,7 +2120,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 59.2
+        "theta_deg": 15.2
       },
       {
         "pair": [
@@ -2127,7 +2128,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 69.4
+        "theta_deg": 15.3
       },
       {
         "pair": [
@@ -2135,7 +2136,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 69.6
+        "theta_deg": 15.4
       },
       {
         "pair": [
@@ -2143,7 +2144,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 24.5
+        "theta_deg": 15.5
       },
       {
         "pair": [
@@ -2151,7 +2152,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 28.0
+        "theta_deg": 15.6
       },
       {
         "pair": [
@@ -2159,7 +2160,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 33.4
+        "theta_deg": 15.7
       },
       {
         "pair": [
@@ -2167,7 +2168,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 49.8
+        "theta_deg": 15.8
       },
       {
         "pair": [
@@ -2175,7 +2176,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 53.5
+        "theta_deg": 15.9
       },
       {
         "pair": [
@@ -2183,7 +2184,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 64.8
+        "theta_deg": 16.0
       },
       {
         "pair": [
@@ -2191,7 +2192,7 @@
           "G pin flange"
         ],
         "planar_gap_mm": 0.5,
-        "theta_deg": 25.3
+        "theta_deg": 16.1
       }
     ],
     "violations": [],
@@ -2683,8 +2684,8 @@
           "local_x_mm": 0.0,
           "ridge_counterbore_bottom": false,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 7.199999999999999,
-          "standoff_hub_height_mm": 4.199999999999999
+          "running_bore_length_mm": 7.2,
+          "standoff_hub_height_mm": 4.2
         },
         {
           "flange_counterbore_top": true,
@@ -2785,7 +2786,7 @@
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
           "running_bore_length_mm": 2.3,
-          "standoff_hub_height_mm": 0.5999999999999996
+          "standoff_hub_height_mm": 0.6
         }
       ],
       "boss_radius_mm": 5.2,
@@ -2862,8 +2863,8 @@
           "local_x_mm": 0.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 2.3000000000000016,
-          "standoff_hub_height_mm": 0.6000000000000014
+          "running_bore_length_mm": 2.3,
+          "standoff_hub_height_mm": 0.6
         },
         {
           "flange_counterbore_top": true,
@@ -2926,8 +2927,8 @@
           "local_x_mm": 0.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 13.099999999999998,
-          "standoff_hub_height_mm": 11.399999999999999
+          "running_bore_length_mm": 13.1,
+          "standoff_hub_height_mm": 11.4
         },
         {
           "flange_counterbore_top": true,
@@ -2976,8 +2977,8 @@
           "local_x_mm": 0.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 2.3000000000000016,
-          "standoff_hub_height_mm": 0.6000000000000014
+          "running_bore_length_mm": 2.3,
+          "standoff_hub_height_mm": 0.6
         },
         {
           "flange_counterbore_top": true,
@@ -2994,8 +2995,8 @@
           "local_x_mm": 36.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 5.8999999999999995,
-          "standoff_hub_height_mm": 4.199999999999999
+          "running_bore_length_mm": 5.9,
+          "standoff_hub_height_mm": 4.2
         }
       ],
       "boss_radius_mm": 5.2,
@@ -3050,7 +3051,7 @@
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
           "running_bore_length_mm": 2.3,
-          "standoff_hub_height_mm": 0.5999999999999996
+          "standoff_hub_height_mm": 0.6
         }
       ],
       "boss_radius_mm": 5.2,
@@ -3185,7 +3186,7 @@
   ],
   "pin_fit": {
     "bore_polygon_apothem_mm": 2.82,
-    "bore_polygon_circumradius_mm": 2.823400910046507,
+    "bore_polygon_circumradius_mm": 2.82340091005,
     "bore_segments": 64,
     "boss_radius_mm": 5.2,
     "diametral_clearance_mm": 0.64,
@@ -3204,7 +3205,7 @@
     "snap_note": "the ridge is larger than the running bore only until it expands inside the counterbore; the running shaft/bore diametral clearance is 0.64 mm",
     "snap_ridge": {
       "axial_play_mm": 0.2,
-      "catch_beyond_bore_mm": 0.30000000000000027,
+      "catch_beyond_bore_mm": 0.3,
       "counterbore_depth_mm": 1.3,
       "counterbore_radius_mm": 3.6,
       "radius_mm": 3.12,
@@ -3217,7 +3218,7 @@
         8.0,
         8.0
       ],
-      "finger_length_mm": 6.349999999999998,
+      "finger_length_mm": 6.35,
       "flange_diameter_mm": 6.6,
       "joint": "A",
       "kind": "snap_pin",
@@ -3345,7 +3346,7 @@
         19.0,
         19.0
       ],
-      "finger_length_mm": 6.349999999999998,
+      "finger_length_mm": 6.35,
       "flange_diameter_mm": 6.6,
       "joint": "A",
       "kind": "spare_pin",
@@ -3444,6 +3445,10 @@
     "perimeters": 4,
     "supports": "none",
     "top_solid_layers": 5
+  },
+  "reporting": {
+    "float_significant_digits": 12,
+    "note": "floats are rounded to 12 significant digits so that the report is identical across Python builds"
   },
   "schema": "kempe-trisector-lab.dimensions.v2",
   "stl_files": {

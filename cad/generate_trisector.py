@@ -897,6 +897,18 @@ def validate_bed_fit(bounds, label):
         raise AssertionError(label + ' extends below z=0')
 
 
+def published(value):
+    """Round published floats so the report does not depend on the Python build."""
+    if isinstance(value, bool) or not isinstance(value, (float, dict, list, tuple)):
+        return value
+    if isinstance(value, float):
+        rounded = float('%.12g' % value)
+        return 0.0 if rounded == 0.0 else rounded
+    if isinstance(value, dict):
+        return dict((key, published(item)) for key, item in value.items())
+    return [published(item) for item in value]
+
+
 # ---------------------------------------------------------------------------
 # Kempe nested-contraparallelogram kinematics
 # ---------------------------------------------------------------------------
@@ -1532,26 +1544,31 @@ def hardware_collision_audit(sample_count=SWEEP_SAMPLES):
     ]
     violations = []
     checks = 0
+    minimum_keys = {}
     minimums = {}
     tightest = []
     for theta in thetas:
         prims = pose_primitives(kempe_pose(theta))
+        published_theta = round(theta, 4)
         for first_index, second_index in pairs:
             first = prims[first_index]
             second = prims[second_index]
             gap = plan_gap(first, second)
             checks += 1
             category = pair_category(first, second)
-            record = minimums.get(category)
-            if record is None or gap < record['min_planar_gap_mm']:
+            comparison_gap = published(gap)
+            published_gap = round(comparison_gap, 4)
+            candidate_key = (comparison_gap, published_theta, first['label'], second['label'])
+            if category not in minimum_keys or candidate_key < minimum_keys[category]:
+                minimum_keys[category] = candidate_key
                 minimums[category] = {
-                    'min_planar_gap_mm': round(gap, 4),
-                    'at_theta_deg': round(theta, 4),
+                    'min_planar_gap_mm': published_gap,
+                    'at_theta_deg': published_theta,
                     'pair': [first['label'], second['label']],
                     'z_ranges_mm': [[first['z0'], first['z1']], [second['z0'], second['z1']]],
                 }
-            if gap < 2.0:
-                tightest.append((gap, theta, first['label'], second['label']))
+            if comparison_gap < 2.0:
+                tightest.append((comparison_gap, published_theta, first['label'], second['label']))
             if gap < MIN_CLEARANCE_MM:
                 violations.append({'theta_deg': theta, 'pair': [first['label'], second['label']], 'planar_gap_mm': gap})
         tightest.sort()
@@ -1559,16 +1576,22 @@ def hardware_collision_audit(sample_count=SWEEP_SAMPLES):
     # Informational: smallest vertical gap among solids that overlap in plan.
     vertical_probe = sweep_thetas(121)
     vertical_min = None
+    vertical_key = None
     for theta in vertical_probe:
         prims = pose_primitives(kempe_pose(theta))
+        published_theta = round(theta, 4)
         for first_index, second_index in separated:
             gap = plan_gap(prims[first_index], prims[second_index])
             if gap < 0.0:
                 zg = z_gap(prims[first_index], prims[second_index])
-                if vertical_min is None or zg < vertical_min['min_vertical_gap_mm']:
+                comparison_z_gap = published(zg)
+                published_z_gap = round(comparison_z_gap, 4)
+                candidate_key = (comparison_z_gap, published_theta, prims[first_index]['label'], prims[second_index]['label'])
+                if vertical_key is None or candidate_key < vertical_key:
+                    vertical_key = candidate_key
                     vertical_min = {
-                        'min_vertical_gap_mm': round(zg, 4),
-                        'at_theta_deg': round(theta, 4),
+                        'min_vertical_gap_mm': published_z_gap,
+                        'at_theta_deg': published_theta,
                         'pair': [prims[first_index]['label'], prims[second_index]['label']],
                     }
     return {
@@ -1587,6 +1610,7 @@ def hardware_collision_audit(sample_count=SWEEP_SAMPLES):
             {'planar_gap_mm': round(gap, 4), 'theta_deg': round(theta, 4), 'pair': [a, b]} for gap, theta, a, b in tightest
         ],
         'minimum_gap_by_category': minimums,
+        'metadata_tie_rule': 'minimum and tightest-pair ties are ordered by 12-significant-digit gap, theta, then pair name; collision violations are evaluated on unrounded geometry',
         'exemption_rule': 'primitives sharing an owner or a joint tag are the joined pair; a support is exempt only from the single link designed to rest on it; every other pair is tested',
     }
 
@@ -2334,6 +2358,10 @@ def generate(out_dir=None):
     dimensions = {
         'schema': 'kempe-trisector-lab.dimensions.v2',
         'units': 'mm',
+        'reporting': {
+            'float_significant_digits': 12,
+            'note': 'floats are rounded to 12 significant digits so that the report is identical across Python builds',
+        },
         'kempe': {
             'ratio_r': RATIO_R,
             'unit_mm': UNIT_MM,
@@ -2410,7 +2438,8 @@ def generate(out_dir=None):
             'supports': 'none',
         },
     }
-    text = json.dumps(dimensions, indent=2, sort_keys=True) + '\n'
+    published_dimensions = published(dimensions)
+    text = json.dumps(published_dimensions, indent=2, sort_keys=True) + '\n'
     (out_dir / 'dimensions.json').write_text(text, encoding='ascii')
     print('Generated KempeTrisectorLab CAD artifacts:')
     for filename in sorted(stl_metadata):
@@ -2423,7 +2452,7 @@ def generate(out_dir=None):
         hardware['collision_violations'], hardware['planar_checks'], hardware['primitive_count'], hardware['z_overlapping_pair_count']))
     print('  minimum planar gap between Z-overlapping solids: %.4f mm' % hardware['min_planar_gap_mm'])
     print('  assembly pose range clear for every step: %s degrees' % hardware_ranges_text(assembly['common_clear_theta_ranges_deg']))
-    return dimensions
+    return published_dimensions
 
 
 def hardware_ranges_text(ranges):

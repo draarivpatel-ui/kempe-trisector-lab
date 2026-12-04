@@ -1305,6 +1305,29 @@ class TestReproducibility(unittest.TestCase):
             generate_artifacts(second)
             for name in STL_NAMES + ('dimensions.json',):
                 self.assertEqual(sha256(GENERATION_DIR / name), sha256(second / name), name)
+
+            self.assertEqual(DIMENSIONS['reporting']['float_significant_digits'], 12)
+
+            def published_floats(value):
+                if isinstance(value, bool):
+                    return []
+                if isinstance(value, float):
+                    return [value]
+                if isinstance(value, dict):
+                    return [found for item in value.values() for found in published_floats(item)]
+                if isinstance(value, list):
+                    return [found for item in value for found in published_floats(item)]
+                return []
+
+            values = list(published_floats(DIMENSIONS))
+            self.assertGreater(len(values), 1000)
+            for value in values:
+                self.assertEqual(float('%.12g' % value), value, '%r carries more than 12 significant digits' % value)
+                self.assertFalse(value == 0.0 and math.copysign(1.0, value) < 0.0)
+
+            tightest = DIMENSIONS['hardware_collision_audit']['tightest_pairs']
+            tightest_gaps = [row['planar_gap_mm'] for row in tightest]
+            self.assertEqual(tightest_gaps, sorted(tightest_gaps))
         finally:
             shutil.rmtree(str(second), ignore_errors=True)
 
