@@ -62,10 +62,11 @@ FLANGE_T = 0.8
 CB_R = 3.6
 FLANGE_CB_DEPTH = 0.9
 RIDGE_R = 3.12
-RIDGE_CB_DEPTH = 1.3
-RIDGE_RAMP = 0.25
+RIDGE_CB_DEPTH = 2.05
+RIDGE_CATCH_RAMP = 1.0
+RIDGE_EXIT_RAMP = 0.25
 RIDGE_BAND = 0.35
-RIDGE_REGION = RIDGE_RAMP + RIDGE_BAND + RIDGE_RAMP + 0.15
+RIDGE_REGION = RIDGE_CATCH_RAMP + RIDGE_BAND + RIDGE_EXIT_RAMP + 0.15
 PLAY = 0.2
 
 BASE_W = 170.0
@@ -389,8 +390,8 @@ def pin_solids(joint, pose):
     return [
         solid('pin', (joint,), 'circle', (x, y, FLANGE_R), upper_shoulder, upper_shoulder + FLANGE_T, joint + ' flange'),
         solid('pin', (joint,), 'circle', (x, y, PIN_R), catch, upper_shoulder, joint + ' shank'),
-        solid('pin', (joint,), 'circle', (x, y, RIDGE_R), catch - RIDGE_RAMP - RIDGE_BAND, catch - RIDGE_RAMP, joint + ' ridge'),
-        solid('pin', (joint,), 'circle', (x, y, 2.32), catch - RIDGE_REGION, catch - RIDGE_RAMP - RIDGE_BAND, joint + ' tip'),
+        solid('pin', (joint,), 'circle', (x, y, RIDGE_R), catch - RIDGE_CATCH_RAMP - RIDGE_BAND, catch - RIDGE_CATCH_RAMP, joint + ' ridge'),
+        solid('pin', (joint,), 'circle', (x, y, 2.32), catch - RIDGE_REGION, catch - RIDGE_CATCH_RAMP - RIDGE_BAND, joint + ' tip'),
     ], stack
 
 
@@ -749,8 +750,8 @@ class TestFlushPinsAndSupports(unittest.TestCase):
             self.assertAlmostEqual(spec['pin_length_mm'], FLANGE_T + spec['retained_stack_mm'] + PLAY + RIDGE_REGION, places=6)
             # The catch face sits PLAY below the counterbore ceiling; the
             # ridge band lies one ramp below the catch face.
-            self.assertAlmostEqual(spec['ridge_z_mm'][1], spec['lower_counterbore_ceiling_z_mm'] - PLAY - RIDGE_RAMP, places=6)
-            self.assertAlmostEqual(spec['ridge_z_mm'][0], spec['lower_counterbore_ceiling_z_mm'] - PLAY - RIDGE_RAMP - RIDGE_BAND, places=6)
+            self.assertAlmostEqual(spec['ridge_z_mm'][1], spec['lower_counterbore_ceiling_z_mm'] - PLAY - RIDGE_CATCH_RAMP, places=6)
+            self.assertAlmostEqual(spec['ridge_z_mm'][0], spec['lower_counterbore_ceiling_z_mm'] - PLAY - RIDGE_CATCH_RAMP - RIDGE_BAND, places=6)
 
     def test_independent_pin_stacks_match_generator(self):
         joints = DIMENSIONS['joint_architecture']['joints']
@@ -784,6 +785,8 @@ class TestFlushPinsAndSupports(unittest.TestCase):
         self.assertGreaterEqual(BOSS_R - CB_R, 1.6)
         self.assertGreaterEqual(HUB_R - BORE_R, 1.6)
         self.assertGreaterEqual(fit['snap_ridge']['catch_beyond_bore_mm'], 0.2)
+        self.assertLessEqual(fit['snap_ridge']['catch_ramp_angle_from_vertical_deg'], 43.0)
+        self.assertLessEqual(fit['snap_ridge']['counterbore_cone_angle_from_vertical_deg'], 43.0)
         self.assertGreaterEqual(RIDGE_CB_DEPTH, PLAY + RIDGE_REGION + 0.05)
         self.assertGreaterEqual(DIMENSIONS['joint_architecture']['tier_gap_mm'], MIN_CLEARANCE)
         self.assertGreaterEqual(DIMENSIONS['joint_architecture']['base_to_tier0_gap_mm'], MIN_CLEARANCE)
@@ -976,6 +979,7 @@ class AssetCollector(html.parser.HTMLParser):
     def __init__(self):
         html.parser.HTMLParser.__init__(self)
         self.external = []
+        self.canonical = []
         self.tags = set()
         self.ids = set()
         self.csp = ''
@@ -990,7 +994,10 @@ class AssetCollector(html.parser.HTMLParser):
         for key in ('src', 'href'):
             value = attrs.get(key)
             if value and not value.startswith('#') and not value.startswith('data:'):
-                self.external.append((tag, key, value))
+                if tag == 'link' and key == 'href' and attrs.get('rel') == 'canonical' and value == 'https://aariv.xyz/kempe-trisector-lab/':
+                    self.canonical.append(value)
+                else:
+                    self.external.append((tag, key, value))
 
 
 NODE_HARNESS = r"""
@@ -1073,10 +1080,11 @@ class TestOfflineStudio(unittest.TestCase):
         self.assertIn("connect-src 'none'", self.parser.csp)
         self.assertIn("default-src 'none'", self.parser.csp)
         self.assertEqual(self.parser.external, [])
+        self.assertEqual(self.parser.canonical, ['https://aariv.xyz/kempe-trisector-lab/'])
         # Absolute URLs are allowed only inside this page's own first-party
         # social preview tags.  They describe the page to link unfurlers and
         # are never fetched by the page itself.
-        without_social = SOCIAL_META.sub('', self.text)
+        without_social = SOCIAL_META.sub('', self.text).replace('<link rel="canonical" href="https://aariv.xyz/kempe-trisector-lab/" />', '')
         urls = re.findall(r'https?://[^\s"\']+', without_social)
         # The only other URI is the required SVG XML namespace identifier.  It is a
         # namespace name, not a fetched asset or network dependency.
@@ -1128,7 +1136,7 @@ class TestOfflineStudio(unittest.TestCase):
         self.assertIn('standoff hub', self.text)
         self.assertIn('flush snap pin', self.text)
         self.assertNotIn('25,221', self.text)
-        self.assertIn('0 violations / 1,610,541', self.text)
+        self.assertIn('0 violations / ' + format(DIMENSIONS['hardware_collision_audit']['planar_checks'], ','), self.text)
         self.assertIn('0.6 mm', self.text)
         self.assertIn('tier 0', self.text)
         self.assertIn('window.kempeStudio', self.text)

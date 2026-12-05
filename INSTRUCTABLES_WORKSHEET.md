@@ -131,7 +131,7 @@ Per-joint bill of materials. Every pin is inserted from above with its flange as
 | G | FE | HG | HG hub 0.6 mm | Short | 6.4 |
 | H | HG | AH ray | AH hub 0.6 mm | Short | 6.4 |
 
-Pin lengths are in millimetres and are derived from each joint's own stack: 0.8 mm flange + retained stack + 0.2 mm axial play + 1.0 mm tip. The five pin types are printed on one plate; a pin of the wrong length will not sit flush and should not be forced.
+Pin lengths are in millimetres and are derived from each joint's own stack: 0.8 mm flange + retained stack + 0.2 mm axial play + 1.75 mm tip. The snap ridge and counterbore seat are shallow conical transitions rather than horizontal underside shelves, so the five pin types print on one plate without support; a pin of the wrong length will not sit flush and should not be forced.
 
 ## Step 6 — Intended print layout (not yet physically validated)
 
@@ -185,7 +185,7 @@ The deterministic digital audit reports:
 
 - 1,201 poses over 15°–135°;
 - a raw double-precision closure residual below 10⁻¹² degree (about 3 × 10⁻¹³ degree; the tracked JSON stores the value rounded to the bound because the last digits differ between computers);
-- a hardware-level interference sweep over links, standoff hubs, pins and base features: 0 violations over 1,610,541 pair checks with a 0.30 mm required clearance;
+- a hardware-level interference sweep over links, standoff hubs, pins and base features: 0 violations over 1,603,335 pair checks with a 0.30 mm required clearance;
 - a 0.6 mm minimum vertical gap between adjacent tiers and a 1.0 mm gap between the plate and the lowest links, both set by printed geometry rather than loose shims;
 - 0.64 mm diametral pin/bore running clearance (0.32 mm radial) and a 1.6 mm minimum wall around every bore;
 - watertight, positive-volume binary STL output with every printed part seated at z = 0;

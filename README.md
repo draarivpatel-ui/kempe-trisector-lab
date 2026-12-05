@@ -80,7 +80,7 @@ DB is the only link that shares a tier; it never comes within 19 mm of the AH ra
 | G | FE | HG | HG hub 0.6 mm | Short | 6.4 mm |
 | H | HG | AH ray | AH hub 0.6 mm | Short | 6.4 mm |
 
-Each pin's length is derived from its own stack: flange 0.8 mm + retained stack + 0.2 mm axial play + 1.0 mm tip region. Minimum wall thickness around any bore, counterbore or hub is 1.6 mm.
+Each pin's length is derived from its own stack: flange 0.8 mm + retained stack + 0.2 mm axial play + 1.75 mm tip region. The snap ridge and its mating counterbore seat use 1.0 mm conical transitions below 43 degrees from vertical so the print plates need no support. Minimum wall thickness around any bore, counterbore or hub is 1.6 mm.
 
 ## Quick start
 
@@ -101,10 +101,10 @@ All coordinates are millimetres. All print plates fit within a 180 × 180 mm nom
 
 | STL | Triangles | Bytes | Signed volume (mm³) | XY footprint (mm) | Z range (mm) |
 |---|---:|---:|---:|---:|---|
-| `cad/kempe_trisector_baseplate.stl` | 4,780 | 239,084 | 88,063.412 | 170.000 × 130.000 | 0–15.8 |
-| `cad/kempe_trisector_links_print_plate.stl` | 16,412 | 820,684 | 7,453.615 | 85.200 × 118.400 | 0–14.4 |
-| `cad/kempe_trisector_pins_print_plate.stl` | 29,952 | 1,497,684 | 2,425.636 | 72.600 × 17.600 | 0–25.8 |
-| `cad/kempe_trisector_assembly_preview.stl` | 39,624 | 1,981,284 | 96,868.165 | 170.000 × 130.000 | 0–26 |
+| `cad/kempe_trisector_baseplate.stl` | 4,780 | 239,084 | 88,056.219 | 170.000 × 130.000 | 0–15.8 |
+| `cad/kempe_trisector_links_print_plate.stl` | 16,412 | 820,684 | 7,432.037 | 85.200 × 118.400 | 0–14.4 |
+| `cad/kempe_trisector_pins_print_plate.stl` | 29,952 | 1,497,684 | 2,427.176 | 72.600 × 17.600 | 0–25.8 |
+| `cad/kempe_trisector_assembly_preview.stl` | 39,624 | 1,981,284 | 96,845.846 | 170.000 × 130.000 | 0–26 |
 
 The base plate measures 170 × 130 mm, so it still fits a 180 × 180 mm bed together with the suggested 3 mm brim (176 × 136 mm). The assembly-preview STL is **not** a print plate. It places the base, all seven links with their hubs and all eight pins at their assembled positions so the mechanism can be inspected in a CAD viewer. Print the flat plates instead.
 
@@ -113,7 +113,7 @@ The base plate measures 170 × 130 mm, so it still fits a 180 × 180 mm bed toge
 The generator refuses to produce artifacts unless every audit passes, and an independent test suite re-derives the key results without importing the generator:
 
 - exact trisection: the raw double-precision closure residual is asserted below `1e-12` degree at 1,201 poses from 15° through 135° (it is about `3e-13` degree); rigid-link closure and collinear intermediate-pivot constraints hold to `1e-9` mm;
-- **hardware-level interference sweep**: every link, standoff hub, pin section and base feature is tested against every solid it is not joined to, in Z and in plan, at 1,201 poses — **0 violations over 1,610,541 pair checks** (190 solids, 1,341 pairs that share a Z range), with a required clearance of 0.30 mm;
+- **hardware-level interference sweep**: every link, standoff hub, pin section and base feature is tested against every solid it is not joined to, in Z and in plan, at 1,201 poses — **0 violations over 1,603,335 pair checks** (190 solids, 1,335 pairs that share a Z range), with a required clearance of 0.30 mm;
 - smallest planar gap between solids that share a Z range: 3.27 mm to a foreign link (the E standoff hub under the AF ray's pointer), 1.30 mm from the A pin shank to the HG boss it passes, 12.84 mm between the two links that share tier 0; the 0.50 mm entries are a pin section sitting inside a counterbore of its own link;
 - smallest vertical gap between solids that overlap in plan: 0.60 mm (the tier gap); the base gap is 1.0 mm;
 - every pin is seated flush: its lowest point is 0.1 mm above the bottom face of the element it retains, and its flange stays 0.1 mm below the top face of the link it caps;

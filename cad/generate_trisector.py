@@ -74,15 +74,18 @@ FLANGE_CB_RADIUS_MM = 3.6
 FLANGE_CB_DEPTH_MM = 0.9
 RIDGE_RADIUS_MM = 3.12
 RIDGE_CB_RADIUS_MM = 3.6
-RIDGE_CB_DEPTH_MM = 1.3
-RIDGE_RAMP_MM = 0.25
+RIDGE_CB_DEPTH_MM = 2.05
+RIDGE_CATCH_RAMP_MM = 1.0
+RIDGE_EXIT_RAMP_MM = 0.25
 RIDGE_BAND_MM = 0.35
 TIP_TAPER_MM = 0.15
-RIDGE_REGION_MM = RIDGE_RAMP_MM + RIDGE_BAND_MM + RIDGE_RAMP_MM + TIP_TAPER_MM
+RIDGE_REGION_MM = RIDGE_CATCH_RAMP_MM + RIDGE_BAND_MM + RIDGE_EXIT_RAMP_MM + TIP_TAPER_MM
 PIN_AXIAL_PLAY_MM = 0.2
 FINGER_RADIUS_MM = 2.32
 RELIEF_BORE_RADIUS_MM = 1.3
 TIP_RADIUS_MM = 1.5
+RIDGE_CATCH_ANGLE_DEG = math.degrees(math.atan2(RIDGE_RADIUS_MM - FINGER_RADIUS_MM, RIDGE_CATCH_RAMP_MM))
+COUNTERBORE_CONE_ANGLE_DEG = math.degrees(math.atan2(RIDGE_CB_RADIUS_MM - BORE_RADIUS_MM, RIDGE_CATCH_RAMP_MM))
 PIN_ANGULAR_SEGMENTS = 72
 
 # Links and tiers.  Each link is a 3.0 mm plate; tiers are separated by a real
@@ -725,6 +728,25 @@ def add_annulus(triangles, inner, outer, z, upward):
             add_triangle(triangles, a, d, c)
 
 
+def add_tapered_annulus(triangles, inner, inner_z, outer, outer_z, upward):
+    """Conical ring between matching counter-clockwise polygons at two heights."""
+    if len(inner) != len(outer):
+        raise ValueError('tapered annulus loops must have matching vertex counts')
+    count = len(inner)
+    for index in range(count):
+        following = (index + 1) % count
+        a = (inner[index][0], inner[index][1], inner_z)
+        b = (outer[index][0], outer[index][1], outer_z)
+        c = (outer[following][0], outer[following][1], outer_z)
+        d = (inner[following][0], inner[following][1], inner_z)
+        if upward:
+            add_triangle(triangles, a, b, c)
+            add_triangle(triangles, a, c, d)
+        else:
+            add_triangle(triangles, a, c, b)
+            add_triangle(triangles, a, d, c)
+
+
 def decimate_loop(points):
     """Drop exact duplicates and points that lie exactly on their neighbours' segment.
 
@@ -1149,10 +1171,10 @@ def joint_pin_spec(joint):
         'pin_length_mm': length,
         'flange_z_mm': [round6(upper_shoulder), round6(upper_shoulder + FLANGE_THICKNESS_MM)],
         'shank_z_mm': [round6(lower_ceiling - PIN_AXIAL_PLAY_MM), round6(upper_shoulder)],
-        'ridge_z_mm': [round6(lower_ceiling - PIN_AXIAL_PLAY_MM - RIDGE_RAMP_MM - RIDGE_BAND_MM),
-                       round6(lower_ceiling - PIN_AXIAL_PLAY_MM - RIDGE_RAMP_MM)],
+        'ridge_z_mm': [round6(lower_ceiling - PIN_AXIAL_PLAY_MM - RIDGE_CATCH_RAMP_MM - RIDGE_BAND_MM),
+                       round6(lower_ceiling - PIN_AXIAL_PLAY_MM - RIDGE_CATCH_RAMP_MM)],
         'tip_z_mm': [round6(lower_ceiling - PIN_AXIAL_PLAY_MM - RIDGE_REGION_MM),
-                     round6(lower_ceiling - PIN_AXIAL_PLAY_MM - RIDGE_RAMP_MM - RIDGE_BAND_MM)],
+                     round6(lower_ceiling - PIN_AXIAL_PLAY_MM - RIDGE_CATCH_RAMP_MM - RIDGE_BAND_MM)],
         'pin_lowest_z_mm': round6(lower_ceiling - PIN_AXIAL_PLAY_MM - RIDGE_REGION_MM),
         'lower_bottom_z_mm': round6(element_bottom_z(spec['lower'])),
     }
@@ -1658,6 +1680,8 @@ def architecture_audit():
         problems.append('pin diametral clearance below minimum')
     if RIDGE_CB_DEPTH_MM < PIN_AXIAL_PLAY_MM + RIDGE_REGION_MM + 0.05:
         problems.append('ridge counterbore too shallow for a flush tip')
+    if RIDGE_CATCH_ANGLE_DEG > 43.0 or COUNTERBORE_CONE_ANGLE_DEG > 43.0:
+        problems.append('snap-ridge print transition exceeds 43 degrees from vertical')
     if RIDGE_RADIUS_MM - BORE_RADIUS_MM < 0.2:
         problems.append('ridge catch below 0.2 mm')
     for joint, spec in PIN_SPECS.items():
@@ -1893,8 +1917,9 @@ def build_link_mesh(name):
             z_high = thickness - FLANGE_CB_DEPTH_MM
         add_side_wall_range(triangles, clockwise_loop(bore_loop), z_low, z_high)
         if bore['ridge_cb']:
-            add_side_wall_range(triangles, clockwise_loop(cb_loop), 0.0, RIDGE_CB_DEPTH_MM)
-            add_annulus(triangles, bore_loop, cb_loop, RIDGE_CB_DEPTH_MM, upward=False)
+            taper_start = RIDGE_CB_DEPTH_MM - RIDGE_CATCH_RAMP_MM
+            add_side_wall_range(triangles, clockwise_loop(cb_loop), 0.0, taper_start)
+            add_tapered_annulus(triangles, bore_loop, RIDGE_CB_DEPTH_MM, cb_loop, taper_start, upward=False)
         if bore['flange_cb']:
             add_side_wall_range(triangles, clockwise_loop(cb_loop), thickness - FLANGE_CB_DEPTH_MM, thickness)
             add_annulus(triangles, bore_loop, cb_loop, thickness - FLANGE_CB_DEPTH_MM, upward=True)
@@ -1954,9 +1979,9 @@ def snap_pin_mesh(joint):
         (z_slot, r_shaft),
         (z_slot + 0.3, r_finger),
         (z_catch, r_finger),
-        (z_catch + RIDGE_RAMP_MM, RIDGE_RADIUS_MM),
-        (z_catch + RIDGE_RAMP_MM + RIDGE_BAND_MM, RIDGE_RADIUS_MM),
-        (z_catch + RIDGE_RAMP_MM + RIDGE_BAND_MM + RIDGE_RAMP_MM, r_finger),
+        (z_catch + RIDGE_CATCH_RAMP_MM, RIDGE_RADIUS_MM),
+        (z_catch + RIDGE_CATCH_RAMP_MM + RIDGE_BAND_MM, RIDGE_RADIUS_MM),
+        (z_catch + RIDGE_CATCH_RAMP_MM + RIDGE_BAND_MM + RIDGE_EXIT_RAMP_MM, r_finger),
         (z_top, TIP_RADIUS_MM),
     ]
     segments = PIN_ANGULAR_SEGMENTS
@@ -2147,8 +2172,9 @@ def build_baseplate():
         cb_loop = shifted(cb_template, pivots[label])
         collar_loop = shifted(collar_template, pivots[label])
         add_side_wall_range(triangles, clockwise_loop(bore_loop), RIDGE_CB_DEPTH_MM, BASE_THICKNESS_MM + COLLAR_HEIGHT_MM)
-        add_side_wall_range(triangles, clockwise_loop(cb_loop), 0.0, RIDGE_CB_DEPTH_MM)
-        add_annulus(triangles, bore_loop, cb_loop, RIDGE_CB_DEPTH_MM, upward=False)
+        taper_start = RIDGE_CB_DEPTH_MM - RIDGE_CATCH_RAMP_MM
+        add_side_wall_range(triangles, clockwise_loop(cb_loop), 0.0, taper_start)
+        add_tapered_annulus(triangles, bore_loop, RIDGE_CB_DEPTH_MM, cb_loop, taper_start, upward=False)
         add_side_wall_range(triangles, collar_loop, BASE_THICKNESS_MM, BASE_THICKNESS_MM + COLLAR_HEIGHT_MM)
         add_annulus(triangles, bore_loop, collar_loop, BASE_THICKNESS_MM + COLLAR_HEIGHT_MM, upward=True)
     groove_floor_z = BASE_THICKNESS_MM - SCALE_RECESS_DEPTH_MM
@@ -2169,7 +2195,7 @@ def build_baseplate():
         'fixed_pivot_B_mm': list(pivots['B']),
         'fixed_pivot_spacing_mm': distance_2d(pivots['A'], pivots['B']),
         'standoff_collar': {'radius_mm': COLLAR_RADIUS_MM, 'height_mm': COLLAR_HEIGHT_MM, 'at': ['A', 'B']},
-        'flush_counterbore_bottom_face': {'radius_mm': RIDGE_CB_RADIUS_MM, 'depth_mm': RIDGE_CB_DEPTH_MM, 'at': ['A', 'B']},
+        'flush_counterbore_bottom_face': {'radius_mm': RIDGE_CB_RADIUS_MM, 'depth_mm': RIDGE_CB_DEPTH_MM, 'catch_cone_axial_length_mm': RIDGE_CATCH_RAMP_MM, 'catch_cone_angle_from_vertical_deg': COUNTERBORE_CONE_ANGLE_DEG, 'at': ['A', 'B']},
         'ah_guide_rib': {'radial_range_mm': [AH_RIB_INNER_MM, AH_RIB_OUTER_MM], 'azimuth_deg': list(AH_RIB_AZIMUTH_DEG), 'height_mm': COLLAR_HEIGHT_MM},
         'db_guide_rib': {'offset_from_D_mm': DB_RIB_OFFSET_MM, 'width_mm': 2.0 * DB_RIB_HALF_WIDTH_MM, 'height_mm': COLLAR_HEIGHT_MM, 'follows': 'D path over the full 15..135 degree sweep'},
         'af_standoff_pier': {'radial_range_mm': [PIER_INNER_MM, PIER_OUTER_MM], 'azimuth_deg': list(PIER_AZIMUTH_DEG), 'top_z_mm': PIER_TOP_Z_MM},
@@ -2409,7 +2435,7 @@ def generate(out_dir=None):
             'bore_polygon_circumradius_mm': BORE_POLYGON_RADIUS_MM,
             'bore_polygon_apothem_mm': BORE_POLYGON_RADIUS_MM * math.cos(math.pi / BORE_SEGMENTS),
             'flange': {'radius_mm': FLANGE_RADIUS_MM, 'thickness_mm': FLANGE_THICKNESS_MM, 'counterbore_radius_mm': FLANGE_CB_RADIUS_MM, 'counterbore_depth_mm': FLANGE_CB_DEPTH_MM},
-            'snap_ridge': {'radius_mm': RIDGE_RADIUS_MM, 'catch_beyond_bore_mm': RIDGE_RADIUS_MM - BORE_RADIUS_MM, 'counterbore_radius_mm': RIDGE_CB_RADIUS_MM, 'counterbore_depth_mm': RIDGE_CB_DEPTH_MM, 'axial_play_mm': PIN_AXIAL_PLAY_MM, 'tip_region_mm': RIDGE_REGION_MM},
+            'snap_ridge': {'radius_mm': RIDGE_RADIUS_MM, 'catch_beyond_bore_mm': RIDGE_RADIUS_MM - BORE_RADIUS_MM, 'counterbore_radius_mm': RIDGE_CB_RADIUS_MM, 'counterbore_depth_mm': RIDGE_CB_DEPTH_MM, 'axial_play_mm': PIN_AXIAL_PLAY_MM, 'catch_ramp_mm': RIDGE_CATCH_RAMP_MM, 'exit_ramp_mm': RIDGE_EXIT_RAMP_MM, 'catch_ramp_angle_from_vertical_deg': RIDGE_CATCH_ANGLE_DEG, 'counterbore_cone_angle_from_vertical_deg': COUNTERBORE_CONE_ANGLE_DEG, 'tip_region_mm': RIDGE_REGION_MM},
             'boss_radius_mm': BOSS_RADIUS_MM,
             'minimum_wall_mm': min(BOSS_RADIUS_MM - FLANGE_CB_RADIUS_MM, BOSS_RADIUS_MM - RIDGE_CB_RADIUS_MM, HUB_RADIUS_MM - BORE_RADIUS_MM, COLLAR_RADIUS_MM - BORE_RADIUS_MM),
             'snap_note': 'the ridge is larger than the running bore only until it expands inside the counterbore; the running shaft/bore diametral clearance is %.2f mm' % PIN_DIAMETRAL_CLEARANCE_MM,

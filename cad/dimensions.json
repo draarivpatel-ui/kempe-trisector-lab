@@ -261,7 +261,9 @@
           "A",
           "B"
         ],
-        "depth_mm": 1.3,
+        "catch_cone_angle_from_vertical_deg": 37.9542308751,
+        "catch_cone_axial_length_mm": 1.0,
+        "depth_mm": 2.05,
         "radius_mm": 3.6
       },
       "height_mm": 130.0,
@@ -547,7 +549,9 @@
         "A",
         "B"
       ],
-      "depth_mm": 1.3,
+      "catch_cone_angle_from_vertical_deg": 37.9542308751,
+      "catch_cone_axial_length_mm": 1.0,
+      "depth_mm": 2.05,
       "radius_mm": 3.6
     },
     "height_mm": 130.0,
@@ -628,7 +632,7 @@
             5.0
           ],
           [
-            1.1,
+            1.85,
             7.1
           ]
         ]
@@ -772,7 +776,7 @@
             15.8
           ],
           [
-            6.1,
+            6.85,
             10.7
           ]
         ]
@@ -916,7 +920,7 @@
             5.0
           ],
           [
-            1.1,
+            1.85,
             25.1
           ]
         ]
@@ -1186,7 +1190,7 @@
             26.0
           ],
           [
-            20.5,
+            21.25,
             25.1
           ]
         ]
@@ -1204,7 +1208,7 @@
             18.8
           ],
           [
-            13.3,
+            14.05,
             21.5
           ]
         ]
@@ -1222,7 +1226,7 @@
             8.0
           ],
           [
-            1.1,
+            1.85,
             25.1
           ]
         ]
@@ -1240,7 +1244,7 @@
             22.4
           ],
           [
-            20.5,
+            21.25,
             25.1
           ]
         ]
@@ -1258,7 +1262,7 @@
             8.0
           ],
           [
-            1.1,
+            1.85,
             7.1
           ]
         ]
@@ -1276,7 +1280,7 @@
             15.2
           ],
           [
-            13.3,
+            14.05,
             17.9
           ]
         ]
@@ -1294,7 +1298,7 @@
             11.6
           ],
           [
-            1.1,
+            1.85,
             25.1
           ]
         ]
@@ -1524,7 +1528,7 @@
         ],
         "z_ranges_mm": [
           [
-            1.1,
+            1.85,
             25.1
           ],
           [
@@ -1668,7 +1672,7 @@
         ],
         "z_ranges_mm": [
           [
-            1.1,
+            1.85,
             25.1
           ],
           [
@@ -1740,11 +1744,11 @@
         ],
         "z_ranges_mm": [
           [
-            1.1,
+            1.85,
             25.1
           ],
           [
-            6.1,
+            6.85,
             10.7
           ]
         ]
@@ -1758,7 +1762,7 @@
         ],
         "z_ranges_mm": [
           [
-            1.1,
+            1.85,
             25.1
           ],
           [
@@ -1780,7 +1784,7 @@
             23.0
           ],
           [
-            20.5,
+            21.25,
             25.1
           ]
         ]
@@ -1798,7 +1802,7 @@
             8.6
           ],
           [
-            1.1,
+            1.85,
             25.1
           ]
         ]
@@ -1816,7 +1820,7 @@
             23.0
           ],
           [
-            1.1,
+            1.85,
             25.1
           ]
         ]
@@ -1834,7 +1838,7 @@
             19.4
           ],
           [
-            13.3,
+            14.05,
             21.5
           ]
         ]
@@ -1852,7 +1856,7 @@
             15.8
           ],
           [
-            1.1,
+            1.85,
             25.1
           ]
         ]
@@ -1870,7 +1874,7 @@
             12.2
           ],
           [
-            1.1,
+            1.85,
             25.1
           ]
         ]
@@ -2092,7 +2096,7 @@
         ]
       }
     },
-    "planar_checks": 1610541,
+    "planar_checks": 1603335,
     "primitive_count": 190,
     "sample_count": 1201,
     "theta_max_deg": 135.0,
@@ -2196,7 +2200,7 @@
       }
     ],
     "violations": [],
-    "z_overlapping_pair_count": 1341
+    "z_overlapping_pair_count": 1335
   },
   "joint_architecture": {
     "a_stack_bottom_to_top": [
@@ -2224,17 +2228,17 @@
         "joint": "A",
         "lower": "base",
         "lower_bottom_z_mm": 0.0,
-        "lower_counterbore_ceiling_z_mm": 1.3,
+        "lower_counterbore_ceiling_z_mm": 2.05,
         "note": "fixed input stack: base, AH, AF, AC on one pin",
         "pin_length_mm": 25.8,
         "pin_lowest_z_mm": 0.1,
-        "retained_stack_mm": 23.8,
+        "retained_stack_mm": 23.05,
         "ridge_z_mm": [
           0.5,
           0.85
         ],
         "shank_z_mm": [
-          1.1,
+          1.85,
           25.1
         ],
         "tip_z_mm": [
@@ -2252,17 +2256,17 @@
         "joint": "B",
         "lower": "base",
         "lower_bottom_z_mm": 0.0,
-        "lower_counterbore_ceiling_z_mm": 1.3,
+        "lower_counterbore_ceiling_z_mm": 2.05,
         "note": "fixed outer pivot",
         "pin_length_mm": 7.8,
         "pin_lowest_z_mm": 0.1,
-        "retained_stack_mm": 5.8,
+        "retained_stack_mm": 5.05,
         "ridge_z_mm": [
           0.5,
           0.85
         ],
         "shank_z_mm": [
-          1.1,
+          1.85,
           7.1
         ],
         "tip_z_mm": [
@@ -2280,17 +2284,17 @@
         "joint": "C",
         "lower": "cd",
         "lower_bottom_z_mm": 19.4,
-        "lower_counterbore_ceiling_z_mm": 20.7,
+        "lower_counterbore_ceiling_z_mm": 21.45,
         "note": "adjacent tiers",
         "pin_length_mm": 6.4,
         "pin_lowest_z_mm": 19.5,
-        "retained_stack_mm": 4.4,
+        "retained_stack_mm": 3.65,
         "ridge_z_mm": [
           19.9,
           20.25
         ],
         "shank_z_mm": [
-          20.5,
+          21.25,
           25.1
         ],
         "tip_z_mm": [
@@ -2308,17 +2312,17 @@
         "joint": "D",
         "lower": "db",
         "lower_bottom_z_mm": 5.0,
-        "lower_counterbore_ceiling_z_mm": 6.3,
+        "lower_counterbore_ceiling_z_mm": 7.05,
         "note": "spans tiers 1-3 on an 11.4 mm standoff hub",
         "pin_length_mm": 17.2,
         "pin_lowest_z_mm": 5.1,
-        "retained_stack_mm": 15.2,
+        "retained_stack_mm": 14.45,
         "ridge_z_mm": [
           5.5,
           5.85
         ],
         "shank_z_mm": [
-          6.1,
+          6.85,
           21.5
         ],
         "tip_z_mm": [
@@ -2336,17 +2340,17 @@
         "joint": "E",
         "lower": "fe",
         "lower_bottom_z_mm": 12.2,
-        "lower_counterbore_ceiling_z_mm": 13.5,
+        "lower_counterbore_ceiling_z_mm": 14.25,
         "note": "spans tier 3 on a 4.2 mm standoff hub",
         "pin_length_mm": 10.0,
         "pin_lowest_z_mm": 12.3,
-        "retained_stack_mm": 8.0,
+        "retained_stack_mm": 7.25,
         "ridge_z_mm": [
           12.7,
           13.05
         ],
         "shank_z_mm": [
-          13.3,
+          14.05,
           21.5
         ],
         "tip_z_mm": [
@@ -2364,17 +2368,17 @@
         "joint": "F",
         "lower": "fe",
         "lower_bottom_z_mm": 12.2,
-        "lower_counterbore_ceiling_z_mm": 13.5,
+        "lower_counterbore_ceiling_z_mm": 14.25,
         "note": "adjacent tiers",
         "pin_length_mm": 6.4,
         "pin_lowest_z_mm": 12.3,
-        "retained_stack_mm": 4.4,
+        "retained_stack_mm": 3.65,
         "ridge_z_mm": [
           12.7,
           13.05
         ],
         "shank_z_mm": [
-          13.3,
+          14.05,
           17.9
         ],
         "tip_z_mm": [
@@ -2392,17 +2396,17 @@
         "joint": "G",
         "lower": "hg",
         "lower_bottom_z_mm": 8.6,
-        "lower_counterbore_ceiling_z_mm": 9.9,
+        "lower_counterbore_ceiling_z_mm": 10.65,
         "note": "adjacent tiers",
         "pin_length_mm": 6.4,
         "pin_lowest_z_mm": 8.7,
-        "retained_stack_mm": 4.4,
+        "retained_stack_mm": 3.65,
         "ridge_z_mm": [
           9.1,
           9.45
         ],
         "shank_z_mm": [
-          9.7,
+          10.45,
           14.3
         ],
         "tip_z_mm": [
@@ -2420,17 +2424,17 @@
         "joint": "H",
         "lower": "ah_ray",
         "lower_bottom_z_mm": 5.0,
-        "lower_counterbore_ceiling_z_mm": 6.3,
+        "lower_counterbore_ceiling_z_mm": 7.05,
         "note": "adjacent tiers",
         "pin_length_mm": 6.4,
         "pin_lowest_z_mm": 5.1,
-        "retained_stack_mm": 4.4,
+        "retained_stack_mm": 3.65,
         "ridge_z_mm": [
           5.5,
           5.85
         ],
         "shank_z_mm": [
-          6.1,
+          6.85,
           10.7
         ],
         "tip_z_mm": [
@@ -2785,7 +2789,7 @@
           "local_x_mm": 9.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 2.3,
+          "running_bore_length_mm": 1.55,
           "standoff_hub_height_mm": 0.6
         }
       ],
@@ -2863,7 +2867,7 @@
           "local_x_mm": 0.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 2.3,
+          "running_bore_length_mm": 1.55,
           "standoff_hub_height_mm": 0.6
         },
         {
@@ -2927,7 +2931,7 @@
           "local_x_mm": 0.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 13.1,
+          "running_bore_length_mm": 12.35,
           "standoff_hub_height_mm": 11.4
         },
         {
@@ -2977,7 +2981,7 @@
           "local_x_mm": 0.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 2.3,
+          "running_bore_length_mm": 1.55,
           "standoff_hub_height_mm": 0.6
         },
         {
@@ -2995,7 +2999,7 @@
           "local_x_mm": 36.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 5.9,
+          "running_bore_length_mm": 5.15,
           "standoff_hub_height_mm": 4.2
         }
       ],
@@ -3050,7 +3054,7 @@
           "local_x_mm": 18.0,
           "ridge_counterbore_bottom": true,
           "running_bore_diameter_mm": 5.64,
-          "running_bore_length_mm": 2.3,
+          "running_bore_length_mm": 1.55,
           "standoff_hub_height_mm": 0.6
         }
       ],
@@ -3206,10 +3210,14 @@
     "snap_ridge": {
       "axial_play_mm": 0.2,
       "catch_beyond_bore_mm": 0.3,
-      "counterbore_depth_mm": 1.3,
+      "catch_ramp_angle_from_vertical_deg": 38.6598082541,
+      "catch_ramp_mm": 1.0,
+      "counterbore_cone_angle_from_vertical_deg": 37.9542308751,
+      "counterbore_depth_mm": 2.05,
       "counterbore_radius_mm": 3.6,
+      "exit_ramp_mm": 0.25,
       "radius_mm": 3.12,
-      "tip_region_mm": 1.0
+      "tip_region_mm": 1.75
     }
   },
   "pin_layout": [
@@ -3218,14 +3226,14 @@
         8.0,
         8.0
       ],
-      "finger_length_mm": 6.35,
+      "finger_length_mm": 7.1,
       "flange_diameter_mm": 6.6,
       "joint": "A",
       "kind": "snap_pin",
       "length_mm": 25.8,
       "part": "pin_A",
       "pin_type": "A_long",
-      "retained_stack_mm": 23.8,
+      "retained_stack_mm": 23.05,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3241,7 +3249,7 @@
       "length_mm": 7.8,
       "part": "pin_B",
       "pin_type": "B_base",
-      "retained_stack_mm": 5.8,
+      "retained_stack_mm": 5.05,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3250,14 +3258,14 @@
         30.0,
         8.0
       ],
-      "finger_length_mm": 6.35,
+      "finger_length_mm": 7.1,
       "flange_diameter_mm": 6.6,
       "joint": "D",
       "kind": "snap_pin",
       "length_mm": 17.2,
       "part": "pin_D",
       "pin_type": "D_span",
-      "retained_stack_mm": 15.2,
+      "retained_stack_mm": 14.45,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3266,14 +3274,14 @@
         41.0,
         8.0
       ],
-      "finger_length_mm": 6.35,
+      "finger_length_mm": 7.1,
       "flange_diameter_mm": 6.6,
       "joint": "E",
       "kind": "snap_pin",
       "length_mm": 10.0,
       "part": "pin_E",
       "pin_type": "E_span",
-      "retained_stack_mm": 8.0,
+      "retained_stack_mm": 7.25,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3289,7 +3297,7 @@
       "length_mm": 6.4,
       "part": "pin_C",
       "pin_type": "short",
-      "retained_stack_mm": 4.4,
+      "retained_stack_mm": 3.65,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3305,7 +3313,7 @@
       "length_mm": 6.4,
       "part": "pin_F",
       "pin_type": "short",
-      "retained_stack_mm": 4.4,
+      "retained_stack_mm": 3.65,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3321,7 +3329,7 @@
       "length_mm": 6.4,
       "part": "pin_G",
       "pin_type": "short",
-      "retained_stack_mm": 4.4,
+      "retained_stack_mm": 3.65,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3337,7 +3345,7 @@
       "length_mm": 6.4,
       "part": "pin_H",
       "pin_type": "short",
-      "retained_stack_mm": 4.4,
+      "retained_stack_mm": 3.65,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3346,14 +3354,14 @@
         19.0,
         19.0
       ],
-      "finger_length_mm": 6.35,
+      "finger_length_mm": 7.1,
       "flange_diameter_mm": 6.6,
       "joint": "A",
       "kind": "spare_pin",
       "length_mm": 25.8,
       "part": "pin_A_spare",
       "pin_type": "A_long",
-      "retained_stack_mm": 23.8,
+      "retained_stack_mm": 23.05,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3369,7 +3377,7 @@
       "length_mm": 7.8,
       "part": "pin_B_spare",
       "pin_type": "B_base",
-      "retained_stack_mm": 5.8,
+      "retained_stack_mm": 5.05,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3378,14 +3386,14 @@
         41.0,
         19.0
       ],
-      "finger_length_mm": 6.35,
+      "finger_length_mm": 7.1,
       "flange_diameter_mm": 6.6,
       "joint": "D",
       "kind": "spare_pin",
       "length_mm": 17.2,
       "part": "pin_D_spare",
       "pin_type": "D_span",
-      "retained_stack_mm": 15.2,
+      "retained_stack_mm": 14.45,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3394,14 +3402,14 @@
         52.0,
         19.0
       ],
-      "finger_length_mm": 6.35,
+      "finger_length_mm": 7.1,
       "flange_diameter_mm": 6.6,
       "joint": "E",
       "kind": "spare_pin",
       "length_mm": 10.0,
       "part": "pin_E_spare",
       "pin_type": "E_span",
-      "retained_stack_mm": 8.0,
+      "retained_stack_mm": 7.25,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     },
@@ -3417,7 +3425,7 @@
       "length_mm": 6.4,
       "part": "pin_C_spare",
       "pin_type": "short",
-      "retained_stack_mm": 4.4,
+      "retained_stack_mm": 3.65,
       "ridge_diameter_mm": 6.24,
       "shank_diameter_mm": 5.0
     }
@@ -3473,7 +3481,7 @@
       },
       "bytes": 1981284,
       "role": "inspection-only assembly preview; do not print as one piece; print the flat print plates instead",
-      "signed_volume_mm3": 96868.165019,
+      "signed_volume_mm3": 96845.845683,
       "triangles": 39624
     },
     "kempe_trisector_baseplate.stl": {
@@ -3497,7 +3505,7 @@
       },
       "bytes": 239084,
       "role": "printable base plate",
-      "signed_volume_mm3": 88063.411632,
+      "signed_volume_mm3": 88056.218999,
       "triangles": 4780
     },
     "kempe_trisector_links_print_plate.stl": {
@@ -3521,7 +3529,7 @@
       },
       "bytes": 820684,
       "role": "printable flat print plate",
-      "signed_volume_mm3": 7453.614731,
+      "signed_volume_mm3": 7432.03683,
       "triangles": 16412
     },
     "kempe_trisector_pins_print_plate.stl": {
@@ -3545,7 +3553,7 @@
       },
       "bytes": 1497684,
       "role": "printable flat print plate",
-      "signed_volume_mm3": 2425.63615,
+      "signed_volume_mm3": 2427.176227,
       "triangles": 29952
     }
   },

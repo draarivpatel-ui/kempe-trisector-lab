@@ -38,7 +38,11 @@ flange_cb_radius = 3.6;
 flange_cb_depth = 0.9;
 ridge_radius = 3.12;
 ridge_cb_radius = 3.6;
-ridge_cb_depth = 1.3;
+ridge_cb_depth = 2.05;
+ridge_catch_ramp = 1.0;
+ridge_exit_ramp = 0.25;
+ridge_band = 0.35;
+tip_taper = 0.15;
 ridge_play = 0.2;       // catch face sits this far below the counterbore ceiling
 
 // ---------- Base plate ----------
@@ -94,7 +98,9 @@ module flange_counterbore(x) {
 }
 module ridge_counterbore(x) {
     running_bore(x);
-    translate([x, 0, -0.1]) cylinder(h = ridge_cb_depth + 0.1, r = ridge_cb_radius, $fn = 64);
+    translate([x, 0, -0.1]) cylinder(h = ridge_cb_depth - ridge_catch_ramp + 0.1, r = ridge_cb_radius, $fn = 64);
+    translate([x, 0, ridge_cb_depth - ridge_catch_ramp])
+        cylinder(h = ridge_catch_ramp, r1 = ridge_cb_radius, r2 = bore_radius, $fn = 64);
 }
 module standoff_hub(x, height) {
     difference() {
@@ -206,7 +212,8 @@ module graduated_baseplate() {
         // with a flush counterbore in the bottom face for the snap ridge.
         for (p = [origin_on_plate, origin_on_plate + [L3, 0]]) {
             translate([p[0], p[1], ridge_cb_depth]) cylinder(h = base_thickness + collar_height, r = bore_radius, $fn = 64);
-            translate([p[0], p[1], -0.1]) cylinder(h = ridge_cb_depth + 0.1, r = ridge_cb_radius, $fn = 64);
+            translate([p[0], p[1], -0.1]) cylinder(h = ridge_cb_depth - ridge_catch_ramp + 0.1, r = ridge_cb_radius, $fn = 64);
+            translate([p[0], p[1], ridge_cb_depth - ridge_catch_ramp]) cylinder(h = ridge_catch_ramp, r1 = ridge_cb_radius, r2 = bore_radius, $fn = 64);
         }
         // Recessed 5-degree minor and 15-degree major ticks.
         for (degree = [0 : 5 : 135])
@@ -241,8 +248,14 @@ module graduated_baseplate() {
 module snap_pin_reference(stack) {
     cylinder(h = flange_thickness, r = flange_radius, $fn = 64);
     translate([0, 0, flange_thickness]) cylinder(h = stack + ridge_play, r = pin_radius, $fn = 64);
-    translate([0, 0, flange_thickness + stack + ridge_play]) cylinder(h = 0.6, r = ridge_radius, $fn = 64);
-    translate([0, 0, flange_thickness + stack + ridge_play + 0.6]) cylinder(h = 0.4, r1 = 2.32, r2 = 1.5, $fn = 48);
+    translate([0, 0, flange_thickness + stack + ridge_play])
+        cylinder(h = ridge_catch_ramp, r1 = pin_radius, r2 = ridge_radius, $fn = 64);
+    translate([0, 0, flange_thickness + stack + ridge_play + ridge_catch_ramp])
+        cylinder(h = ridge_band, r = ridge_radius, $fn = 64);
+    translate([0, 0, flange_thickness + stack + ridge_play + ridge_catch_ramp + ridge_band])
+        cylinder(h = ridge_exit_ramp, r1 = ridge_radius, r2 = 2.32, $fn = 64);
+    translate([0, 0, flange_thickness + stack + ridge_play + ridge_catch_ramp + ridge_band + ridge_exit_ramp])
+        cylinder(h = tip_taper, r1 = 2.32, r2 = 1.5, $fn = 48);
 }
 
 // ---------- Assembly ----------
